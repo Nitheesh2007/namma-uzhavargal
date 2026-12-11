@@ -7,6 +7,7 @@ import Home from './pages/Home';
 
 const AdminLogin = lazy(() => import('./pages/AdminLogin'));
 const AdminDashboard = lazy(() => import('./pages/AdminDashboard'));
+const AdminResetPassword = lazy(() => import('./pages/AdminResetPassword'));
 
 function PageSpinner() {
   return (
@@ -56,6 +57,14 @@ export default function App() {
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/admin/login" element={<PublicAdminLoginRoute />} />
+            <Route
+              path="/admin/reset-password"
+              element={
+                <Suspense fallback={<PageSpinner />}>
+                  <AdminResetPassword />
+                </Suspense>
+              }
+            />
             <Route
               path="/admin"
               element={
