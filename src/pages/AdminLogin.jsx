@@ -55,6 +55,12 @@ export default function AdminLogin() {
       } else if (err?.message === 'SUPABASE_NOT_CONFIGURED') {
         setError(t.adminLogin.errors.configMissing);
       } else if (
+        err?.status === 401 ||
+        err?.message?.toLowerCase().includes('api key') ||
+        err?.message?.toLowerCase().includes('secret')
+      ) {
+        setError(t.adminLogin.errors.invalidApiKey);
+      } else if (
         err?.status === 400 ||
         err?.message?.toLowerCase().includes('invalid login credentials')
       ) {
@@ -92,6 +98,12 @@ export default function AdminLogin() {
       if (resetError) {
         if (resetError.status === 429) {
           setError(t.adminLogin.errors.rateLimited);
+        } else if (
+          resetError.status === 401 ||
+          resetError.message?.toLowerCase().includes('api key') ||
+          resetError.message?.toLowerCase().includes('secret')
+        ) {
+          setError(t.adminLogin.errors.invalidApiKey);
         } else {
           setError(t.adminLogin.errors.generic);
         }

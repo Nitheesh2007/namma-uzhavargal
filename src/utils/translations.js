@@ -139,6 +139,8 @@ export const translations = {
         invalidCredentials: 'தவறான மின்னஞ்சல் அல்லது கடவுச்சொல்.',
         unauthorized: 'இந்த கணக்கிற்கு நிர்வாக அனுமதி இல்லை.',
         configMissing: 'Supabase அமைப்பு .env கோப்பில் சரியாக உள்ளிடப்படவில்லை.',
+        invalidApiKey:
+          'VITE_SUPABASE_ANON_KEY தவறாக உள்ளது அல்லது ரகசிய சாவி (sb_secret_) பயன்படுத்தப்பட்டுள்ளது. Publishable (sb_publishable_...) அல்லது anon சாவியைப் பயன்படுத்தி மீண்டும் Deploy செய்யவும்.',
         rateLimited: 'பல முயற்சிகள் செய்யப்பட்டுள்ளன. சிறிது நேரம் கழித்து மீண்டும் முயற்சிக்கவும்.',
         generic: 'உள்நுழைய முடியவில்லை. மீண்டும் முயற்சிக்கவும்.',
       },
@@ -363,6 +365,8 @@ export const translations = {
         invalidCredentials: 'Invalid email or password.',
         unauthorized: 'This account is not authorized as an administrator.',
         configMissing: 'Supabase environment variables are not configured in .env.',
+        invalidApiKey:
+          'VITE_SUPABASE_ANON_KEY is invalid or uses a secret key (sb_secret_). Set your Publishable (sb_publishable_...) or anon key in Vercel/.env and redeploy.',
         rateLimited: 'Too many requests. Please wait a moment before trying again.',
         generic: 'Unable to sign in. Please try again.',
       },
