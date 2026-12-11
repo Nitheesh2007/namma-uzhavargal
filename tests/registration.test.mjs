@@ -206,6 +206,49 @@ test('API handler handles concurrent 23505 unique constraint violation safely', 
   assert.equal(res.body.code, 'DUPLICATE_MOBILE');
 });
 
+test('API handler reports TABLE_NOT_FOUND when schema has not been run yet', async () => {
+  const mockSupabase = {
+    from() {
+      return {
+        select() {
+          return {
+            eq() {
+              return {
+                async maybeSingle() {
+                  return {
+                    data: null,
+                    error: {
+                      code: 'PGRST205',
+                      message: "Could not find the table 'public.farmer_registrations' in the schema cache",
+                    },
+                  };
+                },
+              };
+            },
+          };
+        },
+      };
+    },
+  };
+
+  const handler = createRegistrationHandler(() => mockSupabase);
+  const res = createMockRes();
+  await handler(
+    {
+      method: 'POST',
+      body: {
+        full_name: 'Selvam',
+        mobile_number: '9876543210',
+        district: 'Madurai',
+      },
+    },
+    res
+  );
+
+  assert.equal(res.statusCode, 500);
+  assert.equal(res.body.code, 'TABLE_NOT_FOUND');
+});
+
 test('API handler registers new farmer and returns 201', async () => {
   let insertedRow = null;
   const mockSupabase = {

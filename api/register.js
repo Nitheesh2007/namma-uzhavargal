@@ -72,6 +72,13 @@ export function createRegistrationHandler(clientFactory = getServerSupabaseClien
 
       if (lookupError) {
         console.error('Duplicate check error:', lookupError);
+        if (lookupError.code === 'PGRST205' || lookupError.code === '42P01') {
+          return res.status(500).json({
+            code: 'TABLE_NOT_FOUND',
+            message:
+              'Database table farmer_registrations does not exist yet. Run supabase/schema.sql in Supabase SQL Editor.',
+          });
+        }
         return res.status(500).json({
           code: 'DATABASE_ERROR',
           message: 'Unable to verify registration at the moment. Please try again.',

@@ -86,6 +86,11 @@ export default function RegistrationForm({ onSuccess }) {
         return;
       }
 
+      if (payload.code === 'TABLE_NOT_FOUND') {
+        setServerError(t.form.errors.tableNotFound);
+        return;
+      }
+
       if (!response.ok) {
         setServerError(t.form.errors.generic);
         return;

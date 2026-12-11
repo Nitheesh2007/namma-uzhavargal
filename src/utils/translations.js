@@ -92,6 +92,8 @@ export const translations = {
           'பதிவு செய்ய முடியவில்லை. சிறிது நேரம் கழித்து மீண்டும் முயற்சிக்கவும்.',
         config:
           'தரவுத்தள அமைப்பு இன்னும் நிறைவடையவில்லை. நிர்வாகியைத் தொடர்பு கொள்ளவும்.',
+        tableNotFound:
+          'தரவுத்தள அட்டவணை (farmer_registrations) இன்னும் உருவாக்கப்படவில்லை. Supabase SQL Editor-இல் supabase/schema.sql கோப்பை இயக்கவும்.',
       },
     },
     success: {
@@ -280,6 +282,8 @@ export const translations = {
         network: 'Network error. Please check your internet connection and try again.',
         generic: 'Unable to complete registration right now. Please try again shortly.',
         config: 'Server database is not configured yet. Please contact the administrator.',
+        tableNotFound:
+          'Database table (farmer_registrations) is not created yet. Run supabase/schema.sql in Supabase SQL Editor.',
       },
     },
     success: {
