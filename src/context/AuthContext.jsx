@@ -5,11 +5,12 @@ const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
   const [session, setSession] = useState(null);
+  const [user, setUser] = useState(null);
   const [isAdmin, setIsAdmin] = useState(false);
   const [loading, setLoading] = useState(true);
 
-  const verifyAdminStatus = useCallback(async (currentSession) => {
-    if (!supabase || !currentSession?.user?.email) {
+  const verifyAdminStatus = useCallback(async (verifiedUser) => {
+    if (!supabase || !verifiedUser?.email) {
       setIsAdmin(false);
       return false;
     }
@@ -17,7 +18,7 @@ export function AuthProvider({ children }) {
     const { data, error } = await supabase
       .from('admin_users')
       .select('id')
-      .ilike('email', currentSession.user.email)
+      .ilike('email', verifiedUser.email)
       .maybeSingle();
 
     if (error || !data) {
@@ -37,38 +38,54 @@ export function AuthProvider({ children }) {
 
     let isMounted = true;
 
-    async function initSession() {
-      try {
-        const {
-          data: { session: initialSession },
-        } = await supabase.auth.getSession();
-
+    async function syncAuthenticatedState(nextSession) {
+      if (!nextSession) {
         if (!isMounted) return;
-        setSession(initialSession);
-        if (initialSession) {
-          await verifyAdminStatus(initialSession);
-        } else {
-          setIsAdmin(false);
-        }
-      } finally {
-        if (isMounted) {
-          setLoading(false);
-        }
+        setSession(null);
+        setUser(null);
+        setIsAdmin(false);
+        setLoading(false);
+        return;
+      }
+
+      // Validate the JWT against Supabase Auth server instead of trusting localStorage alone
+      const {
+        data: { user: verifiedUser },
+        error: userError,
+      } = await supabase.auth.getUser();
+
+      if (!isMounted) return;
+
+      if (userError || !verifiedUser) {
+        await supabase.auth.signOut();
+        if (!isMounted) return;
+        setSession(null);
+        setUser(null);
+        setIsAdmin(false);
+        setLoading(false);
+        return;
+      }
+
+      setSession(nextSession);
+      setUser(verifiedUser);
+      await verifyAdminStatus(verifiedUser);
+      if (isMounted) {
+        setLoading(false);
       }
     }
 
-    initSession();
+    supabase.auth.getSession().then(({ data: { session: initialSession } }) => {
+      syncAuthenticatedState(initialSession);
+    });
 
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, nextSession) => {
       if (!isMounted) return;
-      setSession(nextSession);
       if (nextSession) {
-        verifyAdminStatus(nextSession);
-      } else {
-        setIsAdmin(false);
+        setLoading(true);
       }
+      syncAuthenticatedState(nextSession);
     });
 
     return () => {
@@ -91,15 +108,17 @@ export function AuthProvider({ children }) {
       throw error;
     }
 
-    const authorized = await verifyAdminStatus(data.session);
+    const authorized = await verifyAdminStatus(data.user);
     if (!authorized) {
       await supabase.auth.signOut();
       setSession(null);
+      setUser(null);
       setIsAdmin(false);
       throw new Error('UNAUTHORIZED_ADMIN');
     }
 
     setSession(data.session);
+    setUser(data.user);
     return data.session;
   };
 
@@ -108,6 +127,7 @@ export function AuthProvider({ children }) {
       await supabase.auth.signOut();
     }
     setSession(null);
+    setUser(null);
     setIsAdmin(false);
   };
 
@@ -115,7 +135,7 @@ export function AuthProvider({ children }) {
     <AuthContext.Provider
       value={{
         session,
-        user: session?.user ?? null,
+        user,
         isAdmin,
         loading,
         isConfigured: isSupabaseConfigured,

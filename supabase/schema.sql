@@ -1,9 +1,8 @@
 -- ============================================================================
 -- Namma Uzhavargal (நம்ம உழவர்கள்) - Supabase Database Schema
--- Run this entire script in your Supabase Dashboard -> SQL Editor.
+-- Run this script in Supabase SQL Editor or via Supabase migration.
 -- ============================================================================
 
--- Enable pgcrypto / uuid generation if not already enabled
 CREATE EXTENSION IF NOT EXISTS pgcrypto;
 
 -- 1. Main registrations table
@@ -53,25 +52,18 @@ CREATE INDEX IF NOT EXISTS idx_farmer_registrations_created_at
 CREATE TABLE IF NOT EXISTS public.admin_users (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   email TEXT UNIQUE NOT NULL,
-  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  CONSTRAINT admin_users_email_chk
+    CHECK (char_length(btrim(email)) >= 3)
 );
 
--- 4. Helper function to verify if the current authenticated user is an admin
-CREATE OR REPLACE FUNCTION public.is_admin()
-RETURNS BOOLEAN
-LANGUAGE sql
-SECURITY DEFINER
-STABLE
-SET search_path = public
-AS $$
-  SELECT EXISTS (
-    SELECT 1
-    FROM public.admin_users
-    WHERE lower(email) = lower(COALESCE(auth.jwt() ->> 'email', ''))
-  );
-$$;
+CREATE INDEX IF NOT EXISTS idx_admin_users_lower_email
+  ON public.admin_users USING btree (lower(email));
 
--- 5. Strict Row Level Security (RLS)
+-- Clean up legacy helper if present (RLS uses inline (SELECT auth.jwt()) directly)
+DROP FUNCTION IF EXISTS public.is_admin();
+
+-- 4. Strict Row Level Security (RLS)
 ALTER TABLE public.farmer_registrations ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.admin_users ENABLE ROW LEVEL SECURITY;
 
@@ -79,8 +71,11 @@ ALTER TABLE public.admin_users ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON public.farmer_registrations FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON public.admin_users FROM PUBLIC, anon, authenticated;
 
--- Grant only required table permissions to authenticated users (enforced further by RLS)
--- Public registrations are inserted strictly through the server-side API using service_role.
+-- Grant required table permissions:
+-- - service_role needs full access for server-side registration API (/api/register)
+-- - authenticated users only get SELECT/DELETE (enforced by RLS below)
+GRANT ALL ON public.farmer_registrations TO service_role;
+GRANT ALL ON public.admin_users TO service_role;
 GRANT SELECT, DELETE ON public.farmer_registrations TO authenticated;
 GRANT SELECT ON public.admin_users TO authenticated;
 
@@ -89,30 +84,58 @@ DROP POLICY IF EXISTS "Admins can view farmer registrations" ON public.farmer_re
 DROP POLICY IF EXISTS "Admins can delete farmer registrations" ON public.farmer_registrations;
 DROP POLICY IF EXISTS "Admin users can view their own admin record" ON public.admin_users;
 
--- Only authorized admins can read registration records
-CREATE POLICY "Admins can view farmer registrations"
-  ON public.farmer_registrations
-  FOR SELECT
-  TO authenticated
-  USING (public.is_admin());
-
--- Only authorized admins can delete registration records
-CREATE POLICY "Admins can delete farmer registrations"
-  ON public.farmer_registrations
-  FOR DELETE
-  TO authenticated
-  USING (public.is_admin());
-
--- Authenticated users can only check if their own email exists in admin_users
+-- Authenticated users can only check if their own non-anonymous verified email is in admin_users
 CREATE POLICY "Admin users can view their own admin record"
   ON public.admin_users
   FOR SELECT
   TO authenticated
-  USING (lower(email) = lower(COALESCE(auth.jwt() ->> 'email', '')));
+  USING (
+    COALESCE(((SELECT auth.jwt()) ->> 'is_anonymous')::boolean, false) = false
+    AND NULLIF(btrim(COALESCE((SELECT auth.jwt()) ->> 'email', '')), '') IS NOT NULL
+    AND lower(email) = lower((SELECT auth.jwt()) ->> 'email')
+  );
 
--- ============================================================================
--- AFTER RUNNING THIS SCRIPT:
--- 1. Create an admin user in Supabase Dashboard -> Authentication -> Users -> Add user
--- 2. Register that user's email as an authorized admin by running:
---    INSERT INTO public.admin_users (email) VALUES ('your-admin@example.com');
--- ============================================================================
+-- Only authorized non-anonymous admins can read registration records
+CREATE POLICY "Admins can view farmer registrations"
+  ON public.farmer_registrations
+  FOR SELECT
+  TO authenticated
+  USING (
+    COALESCE(((SELECT auth.jwt()) ->> 'is_anonymous')::boolean, false) = false
+    AND NULLIF(btrim(COALESCE((SELECT auth.jwt()) ->> 'email', '')), '') IS NOT NULL
+    AND EXISTS (
+      SELECT 1
+      FROM public.admin_users AS a
+      WHERE lower(a.email) = lower((SELECT auth.jwt()) ->> 'email')
+    )
+  );
+
+-- Only authorized non-anonymous admins can delete registration records
+CREATE POLICY "Admins can delete farmer registrations"
+  ON public.farmer_registrations
+  FOR DELETE
+  TO authenticated
+  USING (
+    COALESCE(((SELECT auth.jwt()) ->> 'is_anonymous')::boolean, false) = false
+    AND NULLIF(btrim(COALESCE((SELECT auth.jwt()) ->> 'email', '')), '') IS NOT NULL
+    AND EXISTS (
+      SELECT 1
+      FROM public.admin_users AS a
+      WHERE lower(a.email) = lower((SELECT auth.jwt()) ->> 'email')
+    )
+  );
+
+-- 5. Enable Supabase Realtime on farmer_registrations (filtered by RLS for admins)
+DO $$
+BEGIN
+  IF EXISTS (SELECT 1 FROM pg_publication WHERE pubname = 'supabase_realtime')
+     AND NOT EXISTS (
+       SELECT 1
+       FROM pg_publication_tables
+       WHERE pubname = 'supabase_realtime'
+         AND schemaname = 'public'
+         AND tablename = 'farmer_registrations'
+     ) THEN
+    ALTER PUBLICATION supabase_realtime ADD TABLE public.farmer_registrations;
+  END IF;
+END $$;

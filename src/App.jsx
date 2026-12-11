@@ -16,16 +16,34 @@ function PageSpinner() {
   );
 }
 
-function AdminGate() {
+function ProtectedAdminRoute({ children }) {
   const { session, isAdmin, loading } = useAuth();
 
   if (loading) {
     return <PageSpinner />;
   }
 
+  if (!session || !isAdmin) {
+    return <Navigate to="/admin/login" replace />;
+  }
+
+  return <Suspense fallback={<PageSpinner />}>{children}</Suspense>;
+}
+
+function PublicAdminLoginRoute() {
+  const { session, isAdmin, loading } = useAuth();
+
+  if (loading) {
+    return <PageSpinner />;
+  }
+
+  if (session && isAdmin) {
+    return <Navigate to="/admin" replace />;
+  }
+
   return (
     <Suspense fallback={<PageSpinner />}>
-      {session && isAdmin ? <AdminDashboard /> : <AdminLogin />}
+      <AdminLogin />
     </Suspense>
   );
 }
@@ -37,7 +55,15 @@ export default function App() {
         <BrowserRouter>
           <Routes>
             <Route path="/" element={<Home />} />
-            <Route path="/admin" element={<AdminGate />} />
+            <Route path="/admin/login" element={<PublicAdminLoginRoute />} />
+            <Route
+              path="/admin"
+              element={
+                <ProtectedAdminRoute>
+                  <AdminDashboard />
+                </ProtectedAdminRoute>
+              }
+            />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </BrowserRouter>
