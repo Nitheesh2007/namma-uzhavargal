@@ -16,7 +16,7 @@ import { useLanguage } from '../context/LanguageContext';
 import { supabase } from '../lib/supabase';
 
 export default function AdminLogin() {
-  const { signIn, isConfigured } = useAuth();
+  const { signIn, isConfigured, isSecretKeyMisused } = useAuth();
   const { language, setLanguage, t } = useLanguage();
 
   const [mode, setMode] = useState('login'); // 'login' | 'forgot'
@@ -37,7 +37,11 @@ export default function AdminLogin() {
     setError('');
 
     if (!isConfigured) {
-      setError(t.adminLogin.errors.configMissing);
+      setError(
+        isSecretKeyMisused
+          ? t.adminLogin.errors.invalidApiKey
+          : t.adminLogin.errors.configMissing
+      );
       return;
     }
 
@@ -52,6 +56,8 @@ export default function AdminLogin() {
     } catch (err) {
       if (err?.message === 'UNAUTHORIZED_ADMIN') {
         setError(t.adminLogin.errors.unauthorized);
+      } else if (err?.message === 'INVALID_API_KEY') {
+        setError(t.adminLogin.errors.invalidApiKey);
       } else if (err?.message === 'SUPABASE_NOT_CONFIGURED') {
         setError(t.adminLogin.errors.configMissing);
       } else if (
@@ -79,7 +85,11 @@ export default function AdminLogin() {
     setResetSentMessage('');
 
     if (!isConfigured || !supabase) {
-      setError(t.adminLogin.errors.configMissing);
+      setError(
+        isSecretKeyMisused
+          ? t.adminLogin.errors.invalidApiKey
+          : t.adminLogin.errors.configMissing
+      );
       return;
     }
 
@@ -187,7 +197,11 @@ export default function AdminLogin() {
           {!isConfigured && (
             <div className="mb-5 flex items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50 p-3.5 text-xs font-medium text-amber-900">
               <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-              <span>{t.adminLogin.errors.configMissing}</span>
+              <span>
+                {isSecretKeyMisused
+                  ? t.adminLogin.errors.invalidApiKey
+                  : t.adminLogin.errors.configMissing}
+              </span>
             </div>
           )}
 

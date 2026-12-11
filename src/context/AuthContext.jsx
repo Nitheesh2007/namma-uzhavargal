@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
-import { isSupabaseConfigured, supabase } from '../lib/supabase';
+import { isSecretKeyMisused, isSupabaseConfigured, supabase } from '../lib/supabase';
 
 const AuthContext = createContext(null);
 
@@ -15,19 +15,24 @@ export function AuthProvider({ children }) {
       return false;
     }
 
-    const { data, error } = await supabase
-      .from('admin_users')
-      .select('id')
-      .ilike('email', verifiedUser.email)
-      .maybeSingle();
+    try {
+      const { data, error } = await supabase
+        .from('admin_users')
+        .select('id')
+        .ilike('email', verifiedUser.email)
+        .maybeSingle();
 
-    if (error || !data) {
+      if (error || !data) {
+        setIsAdmin(false);
+        return false;
+      }
+
+      setIsAdmin(true);
+      return true;
+    } catch {
       setIsAdmin(false);
       return false;
     }
-
-    setIsAdmin(true);
-    return true;
   }, []);
 
   useEffect(() => {
@@ -39,44 +44,57 @@ export function AuthProvider({ children }) {
     let isMounted = true;
 
     async function syncAuthenticatedState(nextSession) {
-      if (!nextSession) {
+      try {
+        if (!nextSession) {
+          if (!isMounted) return;
+          setSession(null);
+          setUser(null);
+          setIsAdmin(false);
+          return;
+        }
+
+        // Validate the JWT against Supabase Auth server instead of trusting localStorage alone
+        const {
+          data: { user: verifiedUser },
+          error: userError,
+        } = await supabase.auth.getUser();
+
+        if (!isMounted) return;
+
+        if (userError || !verifiedUser) {
+          await supabase.auth.signOut();
+          if (!isMounted) return;
+          setSession(null);
+          setUser(null);
+          setIsAdmin(false);
+          return;
+        }
+
+        setSession(nextSession);
+        setUser(verifiedUser);
+        await verifyAdminStatus(verifiedUser);
+      } catch {
         if (!isMounted) return;
         setSession(null);
         setUser(null);
         setIsAdmin(false);
-        setLoading(false);
-        return;
-      }
-
-      // Validate the JWT against Supabase Auth server instead of trusting localStorage alone
-      const {
-        data: { user: verifiedUser },
-        error: userError,
-      } = await supabase.auth.getUser();
-
-      if (!isMounted) return;
-
-      if (userError || !verifiedUser) {
-        await supabase.auth.signOut();
-        if (!isMounted) return;
-        setSession(null);
-        setUser(null);
-        setIsAdmin(false);
-        setLoading(false);
-        return;
-      }
-
-      setSession(nextSession);
-      setUser(verifiedUser);
-      await verifyAdminStatus(verifiedUser);
-      if (isMounted) {
-        setLoading(false);
+      } finally {
+        if (isMounted) {
+          setLoading(false);
+        }
       }
     }
 
-    supabase.auth.getSession().then(({ data: { session: initialSession } }) => {
-      syncAuthenticatedState(initialSession);
-    });
+    supabase.auth
+      .getSession()
+      .then(({ data: { session: initialSession } }) => {
+        syncAuthenticatedState(initialSession);
+      })
+      .catch(() => {
+        if (isMounted) {
+          setLoading(false);
+        }
+      });
 
     const {
       data: { subscription },
@@ -96,7 +114,7 @@ export function AuthProvider({ children }) {
 
   const signIn = async (email, password) => {
     if (!supabase) {
-      throw new Error('SUPABASE_NOT_CONFIGURED');
+      throw new Error(isSecretKeyMisused ? 'INVALID_API_KEY' : 'SUPABASE_NOT_CONFIGURED');
     }
 
     const { data, error } = await supabase.auth.signInWithPassword({
@@ -139,6 +157,7 @@ export function AuthProvider({ children }) {
         isAdmin,
         loading,
         isConfigured: isSupabaseConfigured,
+        isSecretKeyMisused,
         signIn,
         signOut,
       }}

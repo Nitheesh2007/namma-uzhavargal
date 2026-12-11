@@ -11,6 +11,11 @@ import {
   normalizeText,
   validateRegistrationInput,
 } from '../src/utils/validation.js';
+import {
+  formatDateForDisplay,
+  formatTimeForDisplay,
+  toLocalDateKey,
+} from '../src/utils/formatters.js';
 import { createRegistrationHandler } from '../api/register.js';
 
 function createMockRes() {
@@ -305,4 +310,13 @@ test('API handler registers new farmer and returns 201', async () => {
     mobile_number: '9876543210',
     district: 'Thanjavur',
   });
+});
+
+test('date and time formatters produce valid output and local date keys', () => {
+  const sampleDate = new Date(2026, 11, 11, 14, 30, 0);
+  assert.equal(toLocalDateKey(sampleDate), '2026-12-11');
+  assert.equal(toLocalDateKey('invalid-date'), '');
+  assert.notEqual(formatDateForDisplay(sampleDate.toISOString(), 'en'), '-');
+  assert.notEqual(formatTimeForDisplay(sampleDate.toISOString(), 'ta'), '-');
+  assert.equal(formatDateForDisplay(null, 'en'), '-');
 });
