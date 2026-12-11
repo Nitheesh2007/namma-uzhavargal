@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
-import { isSecretKeyMisused, isSupabaseConfigured, supabase } from '../lib/supabase';
+import { isInvalidAnonKey, isSupabaseConfigured, supabase } from '../lib/supabase';
 
 const AuthContext = createContext(null);
 
@@ -114,7 +114,7 @@ export function AuthProvider({ children }) {
 
   const signIn = async (email, password) => {
     if (!supabase) {
-      throw new Error(isSecretKeyMisused ? 'INVALID_API_KEY' : 'SUPABASE_NOT_CONFIGURED');
+      throw new Error(isInvalidAnonKey ? 'INVALID_API_KEY' : 'SUPABASE_NOT_CONFIGURED');
     }
 
     const { data, error } = await supabase.auth.signInWithPassword({
@@ -157,7 +157,7 @@ export function AuthProvider({ children }) {
         isAdmin,
         loading,
         isConfigured: isSupabaseConfigured,
-        isSecretKeyMisused,
+        isInvalidAnonKey,
         signIn,
         signOut,
       }}

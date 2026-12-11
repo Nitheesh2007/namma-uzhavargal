@@ -16,7 +16,7 @@ import { useLanguage } from '../context/LanguageContext';
 import { supabase } from '../lib/supabase';
 
 export default function AdminLogin() {
-  const { signIn, isConfigured, isSecretKeyMisused } = useAuth();
+  const { signIn, isConfigured, isInvalidAnonKey } = useAuth();
   const { language, setLanguage, t } = useLanguage();
 
   const [mode, setMode] = useState('login'); // 'login' | 'forgot'
@@ -38,7 +38,7 @@ export default function AdminLogin() {
 
     if (!isConfigured) {
       setError(
-        isSecretKeyMisused
+        isInvalidAnonKey
           ? t.adminLogin.errors.invalidApiKey
           : t.adminLogin.errors.configMissing
       );
@@ -86,7 +86,7 @@ export default function AdminLogin() {
 
     if (!isConfigured || !supabase) {
       setError(
-        isSecretKeyMisused
+        isInvalidAnonKey
           ? t.adminLogin.errors.invalidApiKey
           : t.adminLogin.errors.configMissing
       );
@@ -198,7 +198,7 @@ export default function AdminLogin() {
             <div className="mb-5 flex items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50 p-3.5 text-xs font-medium text-amber-900">
               <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
               <span>
-                {isSecretKeyMisused
+                {isInvalidAnonKey
                   ? t.adminLogin.errors.invalidApiKey
                   : t.adminLogin.errors.configMissing}
               </span>
