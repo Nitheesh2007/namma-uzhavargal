@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { Instagram } from 'lucide-react';
 import BrandLogo from './BrandLogo';
 import { useLanguage } from '../context/LanguageContext';
@@ -30,6 +31,9 @@ export default function Footer() {
               <a href="#join-us" className="text-emerald-100 transition-colors hover:text-white">
                 {t.nav.joinUs}
               </a>
+              <Link to="/admin" className="text-emerald-100 transition-colors hover:text-white">
+                {t.nav.adminLogin}
+              </Link>
             </div>
           </div>
 
