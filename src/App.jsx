@@ -21,7 +21,9 @@ import {
   Users,
   X,
 } from 'lucide-react';
+import AdminModules from './components/AdminModules';
 import AgricultureModules from './components/AgricultureModules';
+import CommunitySections from './components/CommunitySections';
 import DistrictSelect from './components/DistrictSelect';
 import PlaceSelect from './components/PlaceSelect';
 import { isSupabaseConfigured, supabase } from './lib/supabase';
@@ -29,7 +31,7 @@ import { generateRegistrationPoster } from './utils/poster';
 
 const ADMIN_CONTACT = {
   name: 'Nitheesh Yuvaraj',
-  nameTa: 'நித்தீஷ்',
+  nameTa: 'நித்தீஷ் யுவராஜ்',
   phone: '9344828072',
   instagramUrl: 'https://www.instagram.com/namma_uzhavargal?dmpr=OWRzeHlxMWttZjlx',
   instagramHandle: '@namma_uzhavargal',
@@ -41,6 +43,9 @@ const copy = {
   en: {
     navHome: 'Home',
     navAbout: 'About',
+    navUpdates: 'Updates',
+    navSchemes: 'Schemes',
+    navEvents: 'Events',
     navModules: 'Agri Hub',
     navJoin: 'Join Us',
     navContact: 'Contact',
@@ -109,6 +114,9 @@ const copy = {
   ta: {
     navHome: 'முகப்பு',
     navAbout: 'எங்களைப் பற்றி',
+    navUpdates: 'தகவல்கள்',
+    navSchemes: 'திட்டங்கள்',
+    navEvents: 'நிகழ்வுகள்',
     navModules: 'வேளாண் மையம்',
     navJoin: 'இணையுங்கள்',
     navContact: 'தொடர்பு',
@@ -234,6 +242,15 @@ function Header({ lang, setLang, theme, setTheme }) {
         <Link to="/#about" onClick={(e) => goToSection(e, 'about')}>
           {t.navAbout}
         </Link>
+        <Link to="/#updates" onClick={(e) => goToSection(e, 'updates')}>
+          {t.navUpdates}
+        </Link>
+        <Link to="/#schemes" onClick={(e) => goToSection(e, 'schemes')}>
+          {t.navSchemes}
+        </Link>
+        <Link to="/#events" onClick={(e) => goToSection(e, 'events')}>
+          {t.navEvents}
+        </Link>
         <Link to="/#modules" onClick={(e) => goToSection(e, 'modules')}>
           {t.navModules}
         </Link>
@@ -355,6 +372,8 @@ function Home({ lang, registrationCount, onRegistrationSuccess }) {
           </article>
         </div>
       </section>
+
+      <CommunitySections lang={lang} />
 
       <AgricultureModules lang={lang} />
 
@@ -693,7 +712,8 @@ function Registration({ lang, registrationCount, onRegistrationSuccess }) {
   );
 }
 
-function Admin({ onRegistrationDeleted }) {
+function Admin({ lang, onRegistrationDeleted }) {
+  const [activeTab, setActiveTab] = useState('registrations');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [session, setSession] = useState(null);
@@ -928,14 +948,53 @@ function Admin({ onRegistrationDeleted }) {
             ← Website
           </Link>
           <div className="section-kicker">NAMMA UZHAVARGAL</div>
-          <h1>Registration dashboard</h1>
+          <h1>{lang === 'ta' ? 'நிர்வாகப் பலகை' : 'Admin Dashboard'}</h1>
         </div>
         <button type="button" className="button secondary" onClick={logout}>
-          Sign out
+          {lang === 'ta' ? 'வெளியேறு' : 'Sign out'}
         </button>
       </div>
-      {error && <div className="form-message error">{error}</div>}
-      <div className="stats-grid">
+
+      <div className="admin-nav-tabs" role="tablist" aria-label="Admin sections">
+        {[
+          {
+            id: 'registrations',
+            en: 'Registrations',
+            ta: 'பதிவுகள்',
+          },
+          {
+            id: 'updates',
+            en: 'Agriculture Updates',
+            ta: 'வேளாண்மைத் தகவல்கள்',
+          },
+          {
+            id: 'schemes',
+            en: 'Government Schemes',
+            ta: 'அரசு நலத்திட்டங்கள்',
+          },
+          {
+            id: 'events',
+            en: 'Events Management',
+            ta: 'நிகழ்வுகள் மேலாண்மை',
+          },
+        ].map((tab) => (
+          <button
+            key={tab.id}
+            type="button"
+            role="tab"
+            aria-selected={activeTab === tab.id}
+            className={`module-tab ${activeTab === tab.id ? 'active' : ''}`}
+            onClick={() => setActiveTab(tab.id)}
+          >
+            {lang === 'ta' ? tab.ta : tab.en}
+          </button>
+        ))}
+      </div>
+
+      {activeTab === 'registrations' ? (
+        <>
+          {error && <div className="form-message error">{error}</div>}
+          <div className="stats-grid">
         <div className="stat-card">
           <span>Total registrations</span>
           <strong>{rows.length}</strong>
@@ -1046,6 +1105,10 @@ function Admin({ onRegistrationDeleted }) {
           {filtered.length === 0 && <div className="empty-state">No registrations found.</div>}
         </div>
       </div>
+        </>
+      ) : (
+        <AdminModules mode={activeTab} lang={lang} />
+      )}
     </main>
   );
 }
@@ -1054,9 +1117,6 @@ function getInitialTheme() {
   try {
     const saved = localStorage.getItem('nu_theme');
     if (saved === 'dark' || saved === 'light') return saved;
-    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
-      return 'dark';
-    }
   } catch {
     // ignore storage access errors
   }
@@ -1064,9 +1124,13 @@ function getInitialTheme() {
 }
 
 export default function App() {
-  const [lang, setLang] = useState('en');
+  const [lang, setLang] = useState('ta');
   const [theme, setTheme] = useState(getInitialTheme);
   const [registrationCount, setRegistrationCount] = useState(null);
+
+  useEffect(() => {
+    document.documentElement.lang = lang;
+  }, [lang]);
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
@@ -1173,7 +1237,7 @@ export default function App() {
         />
         <Route
           path="/admin"
-          element={<Admin onRegistrationDeleted={fetchRegistrationCount} />}
+          element={<Admin lang={lang} onRegistrationDeleted={fetchRegistrationCount} />}
         />
         <Route
           path="*"

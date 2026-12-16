@@ -260,7 +260,7 @@ export async function generateRegistrationPoster({
   ctx.font = '600 22px "DM Sans", "Noto Sans Tamil", sans-serif';
   ctx.fillText(
     isTa
-      ? 'Instagram: @namma_uzhavargal   •   தொடர்பு: நித்தீஷ் (9344828072)'
+      ? 'Instagram: @namma_uzhavargal   •   தொடர்பு: நித்தீஷ் யுவராஜ் (9344828072)'
       : 'Instagram: @namma_uzhavargal   •   Contact: Nitheesh Yuvaraj (9344828072)',
     width / 2,
     1228

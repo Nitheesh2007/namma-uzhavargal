@@ -1,0 +1,40 @@
+import { supabase } from '../lib/supabase';
+
+const BUCKET = 'community-media';
+const ALLOWED_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
+const MAX_BYTES = 5 * 1024 * 1024;
+
+export async function uploadCommunityImage(file, folder) {
+  if (!supabase) {
+    throw new Error('Supabase is not configured.');
+  }
+  if (!file) {
+    throw new Error('No image selected.');
+  }
+  if (!ALLOWED_TYPES.has(file.type)) {
+    throw new Error('Please upload a JPG, PNG, or WEBP image.');
+  }
+  if (file.size > MAX_BYTES) {
+    throw new Error('Image size must be 5 MB or smaller.');
+  }
+
+  const cleanName = (file.name || 'image.jpg')
+    .toLowerCase()
+    .replace(/[^a-z0-9._-]/g, '-');
+  const uniqueId =
+    typeof crypto !== 'undefined' && crypto.randomUUID
+      ? crypto.randomUUID()
+      : `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+  const path = `${folder}/${uniqueId}-${cleanName}`;
+
+  const { error: uploadError } = await supabase.storage
+    .from(BUCKET)
+    .upload(path, file, { contentType: file.type, upsert: false });
+
+  if (uploadError) {
+    throw new Error(uploadError.message || 'Image upload failed.');
+  }
+
+  const { data } = supabase.storage.from(BUCKET).getPublicUrl(path);
+  return data?.publicUrl || '';
+}
