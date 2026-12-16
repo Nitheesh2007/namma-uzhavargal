@@ -114,6 +114,7 @@ a {
 }
 
 .language,
+.theme-toggle,
 .menu-toggle {
   border: 0;
   background: transparent;
@@ -125,11 +126,17 @@ a {
   font-weight: 600;
 }
 
-.language {
+.language,
+.theme-toggle {
   padding: 8px 12px;
   border-radius: 8px;
   border: 1px solid #dde7dc;
   background: #f8fbf6;
+}
+
+.theme-toggle:hover,
+.language:hover {
+  border-color: #9ec0a3;
 }
 
 .admin-link {
@@ -1362,4 +1369,880 @@ td {
   .admin-card {
     padding: 25px;
   }
+}
+
+/* Agriculture Knowledge Hub Modules */
+.agri-section {
+  background: linear-gradient(180deg, #f8fbf5 0%, #f1f6ec 100%);
+  border-top: 1px solid #e6eee3;
+  border-bottom: 1px solid #e6eee3;
+}
+
+.agri-container {
+  max-width: 1120px;
+  margin: auto;
+}
+
+.agri-head {
+  text-align: center;
+  margin-bottom: 32px;
+}
+
+.module-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 28px;
+}
+
+.module-tab {
+  border: 1px solid #d5e2d3;
+  background: #ffffff;
+  color: #2b543c;
+  padding: 11px 16px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+}
+
+.module-tab:hover {
+  border-color: #82b48d;
+  transform: translateY(-1px);
+}
+
+.module-tab.active {
+  background: #1c613b;
+  border-color: #1c613b;
+  color: #ffffff;
+  box-shadow: 0 8px 20px rgba(28, 97, 59, 0.2);
+}
+
+.module-panel {
+  animation: fadePanel 0.2s ease;
+}
+
+@keyframes fadePanel {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.crop-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 22px;
+  flex-wrap: wrap;
+}
+
+.season-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.season-pill {
+  border: 1px solid #d8e4d7;
+  background: #ffffff;
+  color: #355c44;
+  padding: 8px 13px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.season-pill.active {
+  background: #e2efdd;
+  border-color: #6aa377;
+  color: #15452a;
+}
+
+.module-search {
+  min-width: 240px;
+  flex: 1;
+  max-width: 340px;
+  padding: 10px 14px;
+  border: 1px solid #d8e4d7;
+  border-radius: 9px;
+  background: #ffffff;
+  color: #163929;
+  font-size: 13px;
+  outline: none;
+}
+
+.module-search:focus {
+  border-color: #5b966a;
+  box-shadow: 0 0 0 3px rgba(91, 150, 106, 0.16);
+}
+
+.agri-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+}
+
+.agri-grid.two-cols {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.agri-card {
+  background: #ffffff;
+  border: 1px solid #e1eae0;
+  border-radius: 16px;
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-shadow: 0 10px 26px rgba(22, 57, 41, 0.04);
+}
+
+.agri-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.agri-badge {
+  background: #e4f1df;
+  color: #1c5c38;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+.agri-duration {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #7c5c17;
+  background: #fbf4e3;
+  padding: 4px 9px;
+  border-radius: 999px;
+}
+
+.agri-card h3 {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.4;
+  color: #153a28;
+}
+
+.agri-card-desc {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.7;
+  color: #5d7063;
+}
+
+.agri-meta-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+  font-size: 12px;
+  color: #4b6254;
+}
+
+.agri-meta-list li strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: #204933;
+}
+
+.agri-tip {
+  margin-top: auto;
+  padding: 11px 13px;
+  border-radius: 10px;
+  background: #f5f9f2;
+  border: 1px solid #e2ece0;
+  font-size: 12px;
+  line-height: 1.6;
+  color: #365643;
+}
+
+/* Calculators */
+.calc-grid {
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  gap: 20px;
+  align-items: start;
+}
+
+.calc-card {
+  background: #ffffff;
+  border: 1px solid #e1eae0;
+  border-radius: 18px;
+  padding: 24px;
+  box-shadow: 0 12px 32px rgba(22, 57, 41, 0.05);
+}
+
+.calc-card-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #1c613b;
+  margin-bottom: 18px;
+}
+
+.calc-card-head h3 {
+  margin: 0;
+  font-size: 17px;
+  color: #153a28;
+}
+
+.calc-inputs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.calc-inputs label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #415a4a;
+}
+
+.calc-inputs input,
+.calc-inputs select {
+  width: 100%;
+  padding: 11px 12px;
+  border: 1px solid #dbe5db;
+  border-radius: 8px;
+  background: #fbfcfa;
+  color: #193b2a;
+  font-size: 13px;
+  outline: none;
+}
+
+.calc-inputs input:focus,
+.calc-inputs select:focus {
+  border-color: #5b966a;
+  box-shadow: 0 0 0 3px rgba(91, 150, 106, 0.16);
+}
+
+.calc-subhead {
+  margin: 18px 0 10px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.9px;
+  color: #63796b;
+}
+
+.calc-results-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.calc-results-grid.three-cols {
+  grid-template-columns: repeat(3, 1fr);
+  margin-top: 20px;
+}
+
+.calc-stat {
+  background: #f6faf4;
+  border: 1px solid #e1ece0;
+  border-radius: 10px;
+  padding: 12px 10px;
+}
+
+.calc-stat small {
+  display: block;
+  font-size: 10px;
+  color: #657b6d;
+  font-weight: 600;
+}
+
+.calc-stat strong {
+  display: block;
+  margin-top: 4px;
+  font-size: 16px;
+  color: #16492d;
+}
+
+.calc-stat.positive {
+  background: #ebf7ee;
+  border-color: #bee0c5;
+}
+
+.calc-stat.negative {
+  background: #fff2ef;
+  border-color: #efc4bc;
+}
+
+.calc-stat.negative strong {
+  color: #a63424;
+}
+
+.calc-highlight {
+  margin-top: 14px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: #17492e;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.calc-highlight small {
+  display: block;
+  font-size: 11px;
+  color: #cde2d0;
+}
+
+.calc-highlight strong {
+  display: block;
+  font-size: 18px;
+  margin-top: 2px;
+  color: #f6d587;
+}
+
+/* Helpline Banner */
+.helpline-banner {
+  background: #ffffff;
+  border: 1px solid #d9e6d6;
+  border-radius: 16px;
+  padding: 18px 22px;
+  margin-bottom: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.helpline-info {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.helpline-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: #eaf4e8;
+  color: #1c613b;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.helpline-info strong {
+  display: block;
+  font-size: 15px;
+  color: #153a28;
+}
+
+.helpline-info p {
+  margin: 3px 0 0;
+  font-size: 12px;
+  color: #607366;
+}
+
+/* Checklist */
+.checklist-card {
+  max-width: 780px;
+  margin: auto;
+  background: #ffffff;
+  border: 1px solid #e1eae0;
+  border-radius: 18px;
+  padding: 26px;
+  box-shadow: 0 12px 30px rgba(22, 57, 41, 0.05);
+}
+
+.checklist-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.checklist-head h3 {
+  margin: 0;
+  font-size: 18px;
+  color: #153a28;
+}
+
+.checklist-head p {
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: #5e7466;
+}
+
+.checklist-bar {
+  height: 8px;
+  background: #eaf1e8;
+  border-radius: 999px;
+  overflow: hidden;
+  margin: 18px 0;
+}
+
+.checklist-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #1d633c, #59a66d);
+  border-radius: 999px;
+  transition: width 0.25s ease;
+}
+
+.checklist-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.checklist-item {
+  width: 100%;
+  border: 1px solid #e1eae0;
+  background: #fafcf9;
+  border-radius: 11px;
+  padding: 13px 15px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  font-size: 13px;
+  font-weight: 600;
+  color: #244a34;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.checklist-item.checked {
+  background: #ecf6eb;
+  border-color: #9ec9a5;
+  color: #15452a;
+}
+
+.checklist-item svg {
+  flex-shrink: 0;
+  color: #1d633c;
+}
+
+@media (max-width: 960px) {
+  .agri-grid,
+  .calc-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .agri-grid.two-cols {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 580px) {
+  .calc-inputs,
+  .calc-results-grid,
+  .calc-results-grid.three-cols {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .module-search {
+    max-width: none;
+    width: 100%;
+  }
+}
+
+/* Dark Theme */
+[data-theme='dark'] {
+  color: #e6f2e8;
+  background: #0a1610;
+}
+
+[data-theme='dark'] body {
+  color: #e6f2e8;
+  background: #0a1610;
+}
+
+[data-theme='dark'] .header {
+  background: rgba(11, 24, 17, 0.94);
+  border-bottom-color: #1f3b2b;
+}
+
+[data-theme='dark'] .brand b,
+[data-theme='dark'] .hero h1,
+[data-theme='dark'] .section h2,
+[data-theme='dark'] .registration-copy h2,
+[data-theme='dark'] .value-card h3,
+[data-theme='dark'] .agri-card h3,
+[data-theme='dark'] .calc-card-head h3,
+[data-theme='dark'] .checklist-head h3,
+[data-theme='dark'] .coordinator-head h3,
+[data-theme='dark'] .contact-item strong,
+[data-theme='dark'] .helpline-info strong,
+[data-theme='dark'] .success-state h3,
+[data-theme='dark'] .admin-card h1,
+[data-theme='dark'] .dashboard h1,
+[data-theme='dark'] .table-head h2 {
+  color: #eef7ef;
+}
+
+[data-theme='dark'] .brand small,
+[data-theme='dark'] .admin-link,
+[data-theme='dark'] .hero-content > p,
+[data-theme='dark'] .section-intro,
+[data-theme='dark'] .value-card p,
+[data-theme='dark'] .registration-copy p,
+[data-theme='dark'] .contact-intro p,
+[data-theme='dark'] .agri-card-desc,
+[data-theme='dark'] .helpline-info p,
+[data-theme='dark'] .checklist-head p,
+[data-theme='dark'] .field-hint,
+[data-theme='dark'] .privacy-note,
+[data-theme='dark'] .success-state p,
+[data-theme='dark'] .admin-card > p,
+[data-theme='dark'] .stat-card span,
+[data-theme='dark'] .table-head p,
+[data-theme='dark'] .empty-state,
+[data-theme='dark'] .back-link {
+  color: #a6bfb0;
+}
+
+[data-theme='dark'] .nav {
+  color: #c8ded0;
+}
+
+[data-theme='dark'] .nav a:hover {
+  color: #6bd393;
+}
+
+[data-theme='dark'] .language,
+[data-theme='dark'] .theme-toggle {
+  background: #142a1e;
+  border-color: #274836;
+  color: #d7ecdc;
+}
+
+[data-theme='dark'] .theme-toggle:hover,
+[data-theme='dark'] .language:hover {
+  border-color: #499166;
+}
+
+[data-theme='dark'] .menu-toggle {
+  color: #d7ecdc;
+}
+
+@media (max-width: 900px) {
+  [data-theme='dark'] .nav {
+    background: #0e1f16;
+    box-shadow: 0 14px 26px rgba(0, 0, 0, 0.45);
+  }
+}
+
+[data-theme='dark'] .hero {
+  background:
+    radial-gradient(circle at 82% 24%, rgba(226, 179, 77, 0.14), transparent 45%),
+    linear-gradient(125deg, #0b1911 0%, #102419 55%, #0c1d14 100%);
+}
+
+[data-theme='dark'] .eyebrow,
+[data-theme='dark'] .coordinator-badge,
+[data-theme='dark'] .agri-badge,
+[data-theme='dark'] .season-pill.active {
+  background: #173624;
+  border-color: #2c5f41;
+  color: #8fe3ad;
+}
+
+[data-theme='dark'] .section-kicker {
+  color: #77d89b;
+}
+
+[data-theme='dark'] .secondary {
+  background: #13281c;
+  color: #dceee0;
+  border-color: #2a4c39;
+}
+
+[data-theme='dark'] .secondary:hover {
+  background: #183224;
+  border-color: #437c5a;
+}
+
+[data-theme='dark'] .hero-stats,
+[data-theme='dark'] .registration-counter-card,
+[data-theme='dark'] .value-card,
+[data-theme='dark'] .form-card,
+[data-theme='dark'] .agri-card,
+[data-theme='dark'] .calc-card,
+[data-theme='dark'] .helpline-banner,
+[data-theme='dark'] .checklist-card,
+[data-theme='dark'] .admin-card,
+[data-theme='dark'] .stat-card,
+[data-theme='dark'] .table-card,
+[data-theme='dark'] .contact-item {
+  background: #112319;
+  border-color: #234230;
+  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.35);
+}
+
+[data-theme='dark'] .emblem-card,
+[data-theme='dark'] .coordinator-card {
+  background: linear-gradient(155deg, #13281c 0%, #0e1e15 100%);
+  border-color: #254633;
+  box-shadow: 0 22px 50px rgba(0, 0, 0, 0.42);
+}
+
+[data-theme='dark'] .emblem-motto,
+[data-theme='dark'] .trust-line {
+  color: #89dfa8;
+}
+
+[data-theme='dark'] .emblem-live-pill,
+[data-theme='dark'] .agri-tip,
+[data-theme='dark'] .calc-stat {
+  background: #173022;
+  border-color: #284b37;
+  color: #d3e7d8;
+}
+
+[data-theme='dark'] .hero-stat-item strong,
+[data-theme='dark'] .registration-counter-card strong,
+[data-theme='dark'] .calc-stat strong,
+[data-theme='dark'] .stat-card strong {
+  color: #7ee3a5;
+}
+
+[data-theme='dark'] .hero-stat-item span,
+[data-theme='dark'] .registration-counter-card span,
+[data-theme='dark'] .calc-stat small,
+[data-theme='dark'] .contact-item small,
+[data-theme='dark'] .calc-subhead,
+[data-theme='dark'] .place-chips-label {
+  color: #9bb8a7;
+}
+
+[data-theme='dark'] .hero-stat-icon,
+[data-theme='dark'] .counter-badge-icon,
+[data-theme='dark'] .value-card span,
+[data-theme='dark'] .helpline-icon,
+[data-theme='dark'] .contact-icon,
+[data-theme='dark'] .success-icon,
+[data-theme='dark'] .admin-logo {
+  background: #183726;
+  color: #79dc9f;
+}
+
+[data-theme='dark'] .contact-icon.insta {
+  background: #2f1927;
+  color: #f388bc;
+}
+
+[data-theme='dark'] .about,
+[data-theme='dark'] .contact-section {
+  background: #0d1c14;
+  border-color: #1c3527;
+}
+
+[data-theme='dark'] .agri-section {
+  background: linear-gradient(180deg, #0b1811 0%, #0f2017 100%);
+  border-color: #1d3828;
+}
+
+[data-theme='dark'] .join-section,
+[data-theme='dark'] .admin-page {
+  background: #0a1610;
+}
+
+[data-theme='dark'] .module-tab,
+[data-theme='dark'] .season-pill,
+[data-theme='dark'] .place-chip,
+[data-theme='dark'] .cancel-mini-btn {
+  background: #142a1e;
+  border-color: #274836;
+  color: #d0e5d7;
+}
+
+[data-theme='dark'] .module-tab:hover,
+[data-theme='dark'] .place-chip:hover {
+  border-color: #4f9d6e;
+  background: #183424;
+}
+
+[data-theme='dark'] .module-tab.active,
+[data-theme='dark'] .place-chip.selected {
+  background: #227848;
+  border-color: #2b9459;
+  color: #ffffff;
+}
+
+[data-theme='dark'] .agri-duration {
+  background: #2e2612;
+  color: #f4cc6c;
+}
+
+[data-theme='dark'] .agri-meta-list {
+  color: #b7cfc0;
+}
+
+[data-theme='dark'] .agri-meta-list li strong {
+  color: #e2f1e6;
+}
+
+[data-theme='dark'] .form-card label,
+[data-theme='dark'] .form-card .field-group,
+[data-theme='dark'] .admin-form label,
+[data-theme='dark'] .calc-inputs label {
+  color: #c5ddce;
+}
+
+[data-theme='dark'] .form-card input,
+[data-theme='dark'] .admin-form input,
+[data-theme='dark'] .filters input,
+[data-theme='dark'] .filters select,
+[data-theme='dark'] .module-search,
+[data-theme='dark'] .calc-inputs input,
+[data-theme='dark'] .calc-inputs select {
+  background: #0d1d14;
+  border-color: #294c38;
+  color: #ecf6ee;
+}
+
+[data-theme='dark'] .form-card input::placeholder,
+[data-theme='dark'] .filters input::placeholder,
+[data-theme='dark'] .module-search::placeholder {
+  color: #779483;
+}
+
+[data-theme='dark'] .district-dropdown {
+  background: #12261b;
+  border-color: #2b4f3b;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+}
+
+[data-theme='dark'] .district-option {
+  color: #e6f2e9;
+}
+
+[data-theme='dark'] .district-option:hover,
+[data-theme='dark'] .district-option.active {
+  background: #1b3a28;
+}
+
+[data-theme='dark'] .district-ta,
+[data-theme='dark'] .district-empty,
+[data-theme='dark'] .district-lead-icon,
+[data-theme='dark'] .district-clear,
+[data-theme='dark'] .district-toggle {
+  color: #99b8a6;
+}
+
+[data-theme='dark'] .place-kind-pill.constituency {
+  background: #1a3d29;
+  color: #8ee2ac;
+}
+
+[data-theme='dark'] .place-kind-pill.place {
+  background: #332914;
+  color: #f3c96b;
+}
+
+[data-theme='dark'] .checklist-bar {
+  background: #1a3425;
+}
+
+[data-theme='dark'] .checklist-item {
+  background: #142a1e;
+  border-color: #264835;
+  color: #d9ece0;
+}
+
+[data-theme='dark'] .checklist-item.checked {
+  background: #1a3b29;
+  border-color: #397c55;
+  color: #e8f8ed;
+}
+
+[data-theme='dark'] .checklist-item svg {
+  color: #6fd998;
+}
+
+[data-theme='dark'] .calc-stat.positive {
+  background: #143322;
+  border-color: #2a6a46;
+}
+
+[data-theme='dark'] .calc-stat.negative {
+  background: #331917;
+  border-color: #6e312b;
+}
+
+[data-theme='dark'] .calc-stat.negative strong {
+  color: #f79285;
+}
+
+[data-theme='dark'] .form-message {
+  background: #163322;
+  color: #8fe3ad;
+}
+
+[data-theme='dark'] .form-message.error {
+  background: #351916;
+  color: #f8a296;
+}
+
+[data-theme='dark'] .poster-preview-wrap {
+  border-color: #2b4e3a;
+  background: #0e1f15;
+}
+
+[data-theme='dark'] th {
+  background: #152b1e;
+  color: #a4c0af;
+}
+
+[data-theme='dark'] th,
+[data-theme='dark'] td {
+  border-bottom-color: #213e2d;
+}
+
+[data-theme='dark'] td {
+  color: #d6e9dc;
+}
+
+[data-theme='dark'] .danger-btn {
+  background: #301715;
+  border-color: #64302a;
+  color: #f79b8f;
+}
+
+[data-theme='dark'] .danger-btn:hover {
+  background: #401e1b;
+  border-color: #833e36;
+}
+
+[data-theme='dark'] .footer {
+  background: #07110c;
+  border-top: 1px solid #1a3426;
 }

@@ -11,14 +11,17 @@ import {
   Leaf,
   Mail,
   Menu,
+  Moon,
   Phone,
   ShieldCheck,
   Sprout,
+  Sun,
   Trash2,
   UserCheck,
   Users,
   X,
 } from 'lucide-react';
+import AgricultureModules from './components/AgricultureModules';
 import DistrictSelect from './components/DistrictSelect';
 import PlaceSelect from './components/PlaceSelect';
 import { isSupabaseConfigured, supabase } from './lib/supabase';
@@ -38,6 +41,7 @@ const copy = {
   en: {
     navHome: 'Home',
     navAbout: 'About',
+    navModules: 'Agri Hub',
     navJoin: 'Join Us',
     navContact: 'Contact',
     heroTag: 'Together for Farmers • Unity • Rights • Progress',
@@ -97,10 +101,15 @@ const copy = {
     followInsta: 'Follow @namma_uzhavargal',
     footer: 'Together for farmers. Together for agriculture.',
     admin: 'Admin',
+    themeLight: 'Light',
+    themeDark: 'Dark',
+    themeToLight: 'Switch to light theme',
+    themeToDark: 'Switch to dark theme',
   },
   ta: {
     navHome: 'முகப்பு',
     navAbout: 'எங்களைப் பற்றி',
+    navModules: 'வேளாண் மையம்',
     navJoin: 'இணையுங்கள்',
     navContact: 'தொடர்பு',
     heroTag: 'ஒற்றுமை • உரிமை • முன்னேற்றம்',
@@ -160,6 +169,10 @@ const copy = {
     followInsta: 'பின்தொடரவும் @namma_uzhavargal',
     footer: 'உழவர்களுக்காக ஒன்றிணைவோம். விவசாயத்திற்காக ஒன்றிணைவோம்.',
     admin: 'நிர்வாகம்',
+    themeLight: 'பகல்',
+    themeDark: 'இரவு',
+    themeToLight: 'வெளிச்ச தீமிற்கு மாறவும்',
+    themeToDark: 'இருண்ட தீமிற்கு மாறவும்',
   },
 };
 
@@ -178,7 +191,7 @@ function ScrollToHash() {
   return null;
 }
 
-function Header({ lang, setLang }) {
+function Header({ lang, setLang, theme, setTheme }) {
   const [open, setOpen] = useState(false);
   const { pathname } = useLocation();
   const t = copy[lang];
@@ -221,6 +234,9 @@ function Header({ lang, setLang }) {
         <Link to="/#about" onClick={(e) => goToSection(e, 'about')}>
           {t.navAbout}
         </Link>
+        <Link to="/#modules" onClick={(e) => goToSection(e, 'modules')}>
+          {t.navModules}
+        </Link>
         <Link to="/#contact" onClick={(e) => goToSection(e, 'contact')}>
           {t.navContact}
         </Link>
@@ -234,6 +250,16 @@ function Header({ lang, setLang }) {
         >
           <Languages size={16} />
           {lang === 'en' ? 'தமிழ்' : 'English'}
+        </button>
+        <button
+          type="button"
+          className="theme-toggle"
+          onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+          aria-label={theme === 'dark' ? t.themeToLight : t.themeToDark}
+          title={theme === 'dark' ? t.themeToLight : t.themeToDark}
+        >
+          {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
+          <span>{theme === 'dark' ? t.themeLight : t.themeDark}</span>
         </button>
         <Link className="admin-link" to="/admin" onClick={() => setOpen(false)}>
           {t.admin}
@@ -329,6 +355,8 @@ function Home({ lang, registrationCount, onRegistrationSuccess }) {
           </article>
         </div>
       </section>
+
+      <AgricultureModules lang={lang} />
 
       <section className="join-section section" id="join">
         <Registration
@@ -1022,9 +1050,37 @@ function Admin({ onRegistrationDeleted }) {
   );
 }
 
+function getInitialTheme() {
+  try {
+    const saved = localStorage.getItem('nu_theme');
+    if (saved === 'dark' || saved === 'light') return saved;
+    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+      return 'dark';
+    }
+  } catch {
+    // ignore storage access errors
+  }
+  return 'light';
+}
+
 export default function App() {
   const [lang, setLang] = useState('en');
+  const [theme, setTheme] = useState(getInitialTheme);
   const [registrationCount, setRegistrationCount] = useState(null);
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme);
+    document.documentElement.style.colorScheme = theme;
+    try {
+      localStorage.setItem('nu_theme', theme);
+    } catch {
+      // ignore storage access errors
+    }
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) {
+      meta.setAttribute('content', theme === 'dark' ? '#0b1811' : '#123c2d');
+    }
+  }, [theme]);
 
   async function fetchRegistrationCount() {
     if (!isSupabaseConfigured || !supabase) return null;
@@ -1074,7 +1130,7 @@ export default function App() {
   return (
     <>
       <ScrollToHash />
-      <Header lang={lang} setLang={setLang} />
+      <Header lang={lang} setLang={setLang} theme={theme} setTheme={setTheme} />
       <Routes>
         <Route
           path="/"
