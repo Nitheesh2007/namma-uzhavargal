@@ -14,6 +14,7 @@ import {
   Phone,
   ShieldCheck,
   Sprout,
+  Trash2,
   UserCheck,
   Users,
   X,
@@ -45,10 +46,7 @@ const copy = {
       'A community movement built to support farmers, share useful agricultural knowledge, and unite people for a stronger farming future.',
     join: 'Join the community',
     learn: 'Our purpose',
-    statMembers: 'Registered Members',
-    statDistricts: 'Tamil Nadu Districts',
-    statGoal: 'Grassroots Support',
-    statGoalValue: '100%',
+    statMembers: 'Total Registrations',
     aboutKicker: 'WHO WE ARE',
     aboutTitle: 'Our purpose',
     aboutText:
@@ -111,10 +109,7 @@ const copy = {
       'விவசாயிகளுக்கு ஆதரவளிக்கவும், பயனுள்ள தகவல்களைப் பகிரவும், விவசாயத்தின் எதிர்காலத்திற்காக மக்களை ஒன்றிணைக்கவும் உருவாக்கப்பட்ட ஒரு சமூக இயக்கம்.',
     join: 'எங்களுடன் இணையுங்கள்',
     learn: 'மேலும் அறிக',
-    statMembers: 'பதிவு செய்த உறுப்பினர்கள்',
-    statDistricts: 'தமிழ்நாடு மாவட்டங்கள்',
-    statGoal: 'விவசாயிகள் நலன்',
-    statGoalValue: '100%',
+    statMembers: 'மொத்த பதிவுகள்',
     aboutKicker: 'எங்கள் அடையாளம்',
     aboutTitle: 'எங்கள் நோக்கம்',
     aboutText:
@@ -272,20 +267,13 @@ function Home({ lang, registrationCount, onRegistrationSuccess }) {
               {t.learn}
             </a>
           </div>
-          <div className="hero-stats" aria-label="Community statistics">
+          <div className="hero-stats" aria-label="Total registrations">
+            <span className="hero-stat-icon" aria-hidden="true">
+              <Users size={20} />
+            </span>
             <div className="hero-stat-item">
               <strong>{displayCount}</strong>
               <span>{t.statMembers}</span>
-            </div>
-            <div className="hero-stat-divider" />
-            <div className="hero-stat-item">
-              <strong>38</strong>
-              <span>{t.statDistricts}</span>
-            </div>
-            <div className="hero-stat-divider" />
-            <div className="hero-stat-item">
-              <strong>{t.statGoalValue}</strong>
-              <span>{t.statGoal}</span>
             </div>
           </div>
         </div>
@@ -677,7 +665,7 @@ function Registration({ lang, registrationCount, onRegistrationSuccess }) {
   );
 }
 
-function Admin() {
+function Admin({ onRegistrationDeleted }) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [session, setSession] = useState(null);
@@ -686,6 +674,8 @@ function Admin() {
   const [district, setDistrict] = useState('all');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const [confirmDeleteId, setConfirmDeleteId] = useState(null);
+  const [deletingId, setDeletingId] = useState(null);
 
   async function loadRows() {
     if (!supabase) return;
@@ -763,6 +753,33 @@ function Admin() {
     setRows([]);
     setPassword('');
     setError('');
+    setConfirmDeleteId(null);
+  }
+
+  async function deleteRegistration(row) {
+    if (!supabase || !row?.id) return;
+    setDeletingId(row.id);
+    setError('');
+    try {
+      const { error } = await supabase
+        .from('farmer_registrations')
+        .delete()
+        .eq('id', row.id);
+      if (error) {
+        setError(error.message);
+        setDeletingId(null);
+        return;
+      }
+      setRows((prev) => prev.filter((item) => item.id !== row.id));
+      setConfirmDeleteId(null);
+      setDeletingId(null);
+      if (onRegistrationDeleted) {
+        await onRegistrationDeleted();
+      }
+    } catch (err) {
+      setError(err?.message || 'Failed to delete registration.');
+      setDeletingId(null);
+    }
   }
 
   const isAdmin = session?.user?.app_metadata?.role === 'admin';
@@ -946,6 +963,7 @@ function Admin() {
                 <th>District</th>
                 <th>Village / Town</th>
                 <th>Registered</th>
+                <th>Action</th>
               </tr>
             </thead>
             <tbody>
@@ -958,6 +976,40 @@ function Admin() {
                   <td>{r.district}</td>
                   <td>{r.village}</td>
                   <td>{new Date(r.created_at).toLocaleString()}</td>
+                  <td>
+                    <div className="row-actions">
+                      {confirmDeleteId === r.id ? (
+                        <>
+                          <button
+                            type="button"
+                            className="danger-confirm-btn"
+                            disabled={deletingId === r.id}
+                            onClick={() => deleteRegistration(r)}
+                          >
+                            {deletingId === r.id ? 'Deleting...' : 'Confirm'}
+                          </button>
+                          <button
+                            type="button"
+                            className="cancel-mini-btn"
+                            disabled={deletingId === r.id}
+                            onClick={() => setConfirmDeleteId(null)}
+                          >
+                            Cancel
+                          </button>
+                        </>
+                      ) : (
+                        <button
+                          type="button"
+                          className="danger-btn"
+                          onClick={() => setConfirmDeleteId(r.id)}
+                          aria-label={`Delete ${r.full_name}`}
+                        >
+                          <Trash2 size={14} />
+                          Delete
+                        </button>
+                      )}
+                    </div>
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -1050,7 +1102,10 @@ export default function App() {
             </>
           }
         />
-        <Route path="/admin" element={<Admin />} />
+        <Route
+          path="/admin"
+          element={<Admin onRegistrationDeleted={fetchRegistrationCount} />}
+        />
         <Route
           path="*"
           element={

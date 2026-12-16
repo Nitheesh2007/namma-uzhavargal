@@ -248,14 +248,24 @@ a {
 .hero-stats {
   display: inline-flex;
   align-items: center;
-  gap: 24px;
+  gap: 14px;
   margin-top: 38px;
-  padding: 16px 22px;
-  background: rgba(255, 255, 255, 0.88);
+  padding: 14px 20px;
+  background: rgba(255, 255, 255, 0.9);
   border: 1px solid #dce8da;
   border-radius: 14px;
   box-shadow: 0 12px 30px rgba(22, 57, 41, 0.06);
-  flex-wrap: wrap;
+}
+
+.hero-stat-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 11px;
+  background: #eaf4e8;
+  color: #1d633c;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
 }
 
 .hero-stat-item strong {
@@ -1156,6 +1166,54 @@ th {
 
 td {
   color: #3d5645;
+}
+
+.row-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.danger-btn,
+.danger-confirm-btn,
+.cancel-mini-btn {
+  border-radius: 7px;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 6px 10px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.danger-btn {
+  border: 1px solid #f0d0ca;
+  background: #fff6f4;
+  color: #a63424;
+}
+
+.danger-btn:hover {
+  background: #ffe8e3;
+  border-color: #e4afa5;
+}
+
+.danger-confirm-btn {
+  border: 1px solid #b43222;
+  background: #b43222;
+  color: #ffffff;
+}
+
+.danger-confirm-btn:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.cancel-mini-btn {
+  border: 1px solid #d7e2d7;
+  background: #ffffff;
+  color: #466050;
 }
 
 .empty-state {

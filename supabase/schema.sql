@@ -62,8 +62,15 @@ for select
 to authenticated
 using (((select auth.jwt()) -> 'app_metadata' ->> 'role') = 'admin');
 
+drop policy if exists "Admins can delete registrations" on public.farmer_registrations;
+create policy "Admins can delete registrations"
+on public.farmer_registrations
+for delete
+to authenticated
+using (((select auth.jwt()) -> 'app_metadata' ->> 'role') = 'admin');
+
 grant insert on public.farmer_registrations to anon, authenticated;
-grant select on public.farmer_registrations to authenticated;
+grant select, delete on public.farmer_registrations to authenticated;
 
 create table if not exists public.registration_stats (
   id boolean primary key default true check (id),
