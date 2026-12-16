@@ -1,7 +1,7 @@
 import { supabase } from '../lib/supabase';
 
 const BUCKET = 'community-media';
-const ALLOWED_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
+const ALLOWED_TYPES = new Set(['image/jpeg', 'image/jpg', 'image/png', 'image/webp']);
 const MAX_BYTES = 5 * 1024 * 1024;
 
 export async function uploadCommunityImage(file, folder) {
@@ -12,12 +12,13 @@ export async function uploadCommunityImage(file, folder) {
     throw new Error('No image selected.');
   }
   if (!ALLOWED_TYPES.has(file.type)) {
-    throw new Error('Please upload a JPG, PNG, or WEBP image.');
+    throw new Error('Please upload a JPG, JPEG, PNG, or WebP image.');
   }
   if (file.size > MAX_BYTES) {
     throw new Error('Image size must be 5 MB or smaller.');
   }
 
+  const normalizedType = file.type === 'image/jpg' ? 'image/jpeg' : file.type;
   const cleanName = (file.name || 'image.jpg')
     .toLowerCase()
     .replace(/[^a-z0-9._-]/g, '-');
@@ -29,7 +30,7 @@ export async function uploadCommunityImage(file, folder) {
 
   const { error: uploadError } = await supabase.storage
     .from(BUCKET)
-    .upload(path, file, { contentType: file.type, upsert: false });
+    .upload(path, file, { contentType: normalizedType, upsert: false });
 
   if (uploadError) {
     throw new Error(uploadError.message || 'Image upload failed.');
@@ -37,4 +38,18 @@ export async function uploadCommunityImage(file, folder) {
 
   const { data } = supabase.storage.from(BUCKET).getPublicUrl(path);
   return data?.publicUrl || '';
+}
+
+export async function deleteCommunityImageByUrl(publicUrl) {
+  if (!supabase || !publicUrl) return;
+  const marker = `/storage/v1/object/public/${BUCKET}/`;
+  const idx = publicUrl.indexOf(marker);
+  if (idx === -1) return;
+  const objectPath = decodeURIComponent(publicUrl.slice(idx + marker.length).split('?')[0]);
+  if (!objectPath) return;
+  try {
+    await supabase.storage.from(BUCKET).remove([objectPath]);
+  } catch {
+    // non-fatal cleanup error
+  }
 }
