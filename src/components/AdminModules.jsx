@@ -11,7 +11,7 @@ import {
   X,
 } from 'lucide-react';
 import { supabase } from '../lib/supabase';
-import { uploadCommunityImage } from '../utils/storage';
+import { deleteCommunityImageByUrl, uploadCommunityImage } from '../utils/storage';
 
 const ADMIN_COPY = {
   en: {
@@ -259,9 +259,16 @@ export default function AdminModules({ mode, lang = 'ta' }) {
     if (!file) return;
     setUploadingImage(true);
     setFeedback({ type: '', text: '' });
+    const previousUrl = form.image_url;
     try {
       const publicUrl = await uploadCommunityImage(file, mode);
       setForm((prev) => ({ ...prev, image_url: publicUrl }));
+      if (previousUrl && previousUrl !== publicUrl) {
+        const usedElsewhere = rows.some((r) => r.id !== editingId && r.image_url === previousUrl);
+        if (!usedElsewhere) {
+          await deleteCommunityImageByUrl(previousUrl);
+        }
+      }
     } catch (err) {
       setFeedback({ type: 'error', text: err?.message || 'Image upload failed.' });
     } finally {
@@ -389,6 +396,9 @@ export default function AdminModules({ mode, lang = 'ta' }) {
       if (error) {
         setFeedback({ type: 'error', text: error.message });
         return;
+      }
+      if (row.image_url) {
+        await deleteCommunityImageByUrl(row.image_url);
       }
       setConfirmDeleteId(null);
       if (editingId === row.id) resetForm();
