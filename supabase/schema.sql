@@ -117,6 +117,19 @@ after insert or delete on public.farmer_registrations
 for each statement
 execute function private.sync_registration_stats();
 
+create or replace function public.get_registration_count()
+returns bigint
+language sql
+stable
+security invoker
+set search_path = ''
+as $$
+  select coalesce((select total_count from public.registration_stats where id = true), 0::bigint);
+$$;
+
+revoke all on function public.get_registration_count() from public;
+grant execute on function public.get_registration_count() to anon, authenticated;
+
 create index if not exists farmer_registrations_created_at_idx
 on public.farmer_registrations (created_at desc);
 

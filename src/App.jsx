@@ -773,6 +773,7 @@ function Admin({ onRegistrationDeleted }) {
       setRows((prev) => prev.filter((item) => item.id !== row.id));
       setConfirmDeleteId(null);
       setDeletingId(null);
+      await loadRows();
       if (onRegistrationDeleted) {
         await onRegistrationDeleted();
       }
@@ -1028,14 +1029,13 @@ export default function App() {
   async function fetchRegistrationCount() {
     if (!isSupabaseConfigured || !supabase) return null;
     try {
-      const { data, error } = await supabase
-        .from('registration_stats')
-        .select('total_count')
-        .eq('id', true)
-        .single();
-      if (!error && typeof data?.total_count === 'number') {
-        setRegistrationCount(data.total_count);
-        return data.total_count;
+      const { data, error } = await supabase.rpc('get_registration_count');
+      if (!error && data !== null && data !== undefined) {
+        const total = Number(data);
+        if (Number.isFinite(total)) {
+          setRegistrationCount(total);
+          return total;
+        }
       }
     } catch {
       // keep existing count on transient network failure
@@ -1045,6 +1045,19 @@ export default function App() {
 
   useEffect(() => {
     fetchRegistrationCount();
+    function handleVisibilityOrFocus() {
+      if (document.visibilityState !== 'hidden') {
+        fetchRegistrationCount();
+      }
+    }
+    window.addEventListener('focus', handleVisibilityOrFocus);
+    document.addEventListener('visibilitychange', handleVisibilityOrFocus);
+    const intervalId = window.setInterval(fetchRegistrationCount, 30000);
+    return () => {
+      window.removeEventListener('focus', handleVisibilityOrFocus);
+      document.removeEventListener('visibilitychange', handleVisibilityOrFocus);
+      window.clearInterval(intervalId);
+    };
   }, []);
 
   async function handleRegistrationSuccess() {
