@@ -1,4 +1,4 @@
-﻿@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Noto+Sans+Tamil:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Noto+Sans+Tamil:wght@400;500;600;700;800&display=swap');
 
 :root {
   font-family: 'DM Sans', 'Noto Sans Tamil', sans-serif;
@@ -1581,6 +1581,17 @@ td {
   font-size: 12px;
   line-height: 1.6;
   color: #365643;
+}
+
+.seed-calc-btn {
+  width: 100%;
+  justify-content: center;
+  padding: 10px 14px;
+  font-size: 13px;
+}
+
+.calc-card .agri-tip {
+  margin-top: 14px;
 }
 
 /* Calculators */
