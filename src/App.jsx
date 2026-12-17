@@ -1009,10 +1009,22 @@ function Admin({ lang, onRegistrationDeleted }) {
     setLoading(true);
     setError('');
     try {
-      const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email: email.trim(),
+        password,
+      });
       setLoading(false);
       if (error) {
-        setError(error.message);
+        const msg = String(error.message || '');
+        if (msg.toLowerCase().includes('failed to fetch')) {
+          setError(
+            lang === 'ta'
+              ? 'இணைய இணைப்புப் பிழை: அங்கீகார சேவையகத்தைத் தொடர்பு கொள்ள முடியவில்லை. இணையத்தைச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.'
+              : 'Network error: Unable to reach the authentication server. Please check your connection and try again.'
+          );
+        } else {
+          setError(msg);
+        }
         return;
       }
       setSession(data.session);
