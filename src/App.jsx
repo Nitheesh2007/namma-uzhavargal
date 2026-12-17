@@ -23,6 +23,7 @@ import {
   Users,
   X,
 } from 'lucide-react';
+import AdminEmailSender from './components/AdminEmailSender';
 import AdminModules from './components/AdminModules';
 import AgricultureModules from './components/AgricultureModules';
 import CommunitySections from './components/CommunitySections';
@@ -1194,6 +1195,11 @@ function Admin({ lang, onRegistrationDeleted }) {
             ta: 'பதிவுகள்',
           },
           {
+            id: 'messages',
+            en: 'Send Email',
+            ta: 'மின்னஞ்சல் அனுப்பு',
+          },
+          {
             id: 'updates',
             en: 'Agriculture Updates',
             ta: 'வேளாண்மைத் தகவல்கள்',
@@ -1337,6 +1343,8 @@ function Admin({ lang, onRegistrationDeleted }) {
         </div>
       </div>
         </>
+      ) : activeTab === 'messages' ? (
+        <AdminEmailSender lang={lang} rows={rows} />
       ) : (
         <AdminModules mode={activeTab} lang={lang} />
       )}
