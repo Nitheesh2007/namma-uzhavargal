@@ -1,3 +1,7 @@
+import QRCode from 'qrcode';
+
+export const WEBSITE_URL = 'https://namma-uzhavargal26.vercel.app/';
+
 function loadImage(src) {
   return new Promise((resolve, reject) => {
     const img = new Image();
@@ -40,7 +44,46 @@ function wrapText(ctx, text, maxWidth) {
 }
 
 /**
- * Generates a 1080x1350 PNG registration poster data URL with the user's details and official logo.
+ * Renders a crisp scannable QR code badge onto the poster canvas.
+ */
+async function drawWebsiteQrCode(ctx, { x, y, boxSize, url }) {
+  const padding = 8;
+  const qrSize = boxSize - padding * 2;
+  const qrCanvas = document.createElement('canvas');
+
+  await QRCode.toCanvas(qrCanvas, url, {
+    width: qrSize,
+    margin: 1,
+    errorCorrectionLevel: 'M',
+    color: {
+      dark: '#0f3622',
+      light: '#ffffff',
+    },
+  });
+
+  ctx.save();
+  ctx.shadowColor = 'rgba(0, 0, 0, 0.25)';
+  ctx.shadowBlur = 16;
+  ctx.shadowOffsetY = 6;
+  ctx.fillStyle = '#ffffff';
+  drawRoundedRect(ctx, x, y, boxSize, boxSize, 16);
+  ctx.fill();
+  ctx.restore();
+
+  ctx.strokeStyle = '#d9ad4e';
+  ctx.lineWidth = 2.5;
+  drawRoundedRect(ctx, x, y, boxSize, boxSize, 16);
+  ctx.stroke();
+
+  ctx.save();
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(qrCanvas, x + padding, y + padding, qrSize, qrSize);
+  ctx.restore();
+}
+
+/**
+ * Generates a 1080x1350 PNG registration poster data URL with the user's details,
+ * official logo, scannable website QR code, and website link.
  */
 export async function generateRegistrationPoster({
   full_name,
@@ -48,6 +91,7 @@ export async function generateRegistrationPoster({
   village,
   memberNumber,
   lang = 'en',
+  websiteUrl = WEBSITE_URL,
 }) {
   if (document.fonts?.ready) {
     await document.fonts.ready;
@@ -94,7 +138,7 @@ export async function generateRegistrationPoster({
   ctx.font = '700 22px "DM Sans", "Noto Sans Tamil", sans-serif';
   const badgeW = Math.min(ctx.measureText(topBadgeText).width + 68, 740);
   ctx.fillStyle = 'rgba(217, 173, 78, 0.16)';
-  drawRoundedRect(ctx, (width - badgeW) / 2, 82, badgeW, 50, 25);
+  drawRoundedRect(ctx, (width - badgeW) / 2, 78, badgeW, 48, 24);
   ctx.fill();
   ctx.strokeStyle = 'rgba(217, 173, 78, 0.7)';
   ctx.lineWidth = 2;
@@ -103,12 +147,12 @@ export async function generateRegistrationPoster({
   ctx.fillStyle = '#f2d084';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText(topBadgeText, width / 2, 108);
+  ctx.fillText(topBadgeText, width / 2, 103);
 
   // Circular logo emblem
   const logoCenterX = width / 2;
-  const logoCenterY = 278;
-  const logoRadius = 118;
+  const logoCenterY = 264;
+  const logoRadius = 112;
 
   ctx.save();
   ctx.beginPath();
@@ -149,17 +193,17 @@ export async function generateRegistrationPoster({
   // Brand title
   ctx.fillStyle = '#ffffff';
   ctx.font = '800 54px "Noto Sans Tamil", "DM Sans", sans-serif';
-  ctx.fillText('நம்ம உழவர்கள்', width / 2, 452);
+  ctx.fillText('நம்ம உழவர்கள்', width / 2, 434);
 
   ctx.fillStyle = '#d8e8d9';
   ctx.font = '700 22px "DM Sans", sans-serif';
-  ctx.fillText('NAMMA UZHAVARGAL', width / 2, 502);
+  ctx.fillText('NAMMA UZHAVARGAL', width / 2, 482);
 
   // Main certificate card
   const cardX = 88;
-  const cardY = 550;
+  const cardY = 524;
   const cardW = width - 176;
-  const cardH = 540;
+  const cardH = 516;
 
   ctx.save();
   ctx.shadowColor = 'rgba(0, 0, 0, 0.28)';
@@ -185,11 +229,11 @@ export async function generateRegistrationPoster({
       : 'PROUD SUPPORTER';
 
   ctx.fillStyle = '#184e31';
-  drawRoundedRect(ctx, width / 2 - 140, cardY + 34, 280, 44, 22);
+  drawRoundedRect(ctx, width / 2 - 140, cardY + 32, 280, 44, 22);
   ctx.fill();
   ctx.fillStyle = '#f8e6b4';
   ctx.font = '700 20px "DM Sans", "Noto Sans Tamil", sans-serif';
-  ctx.fillText(memberBadge, width / 2, cardY + 57);
+  ctx.fillText(memberBadge, width / 2, cardY + 55);
 
   // Subtitle
   ctx.fillStyle = '#536c5d';
@@ -197,21 +241,21 @@ export async function generateRegistrationPoster({
   ctx.fillText(
     isTa ? 'இணையத்தில் இணைந்தமைக்கு நன்றி' : 'Thank you for standing with our farmers',
     width / 2,
-    cardY + 122
+    cardY + 114
   );
 
   // Registrant Name (wrapped if long)
   ctx.fillStyle = '#123925';
   ctx.font = '800 46px "DM Sans", "Noto Sans Tamil", sans-serif';
   const nameLines = wrapText(ctx, full_name, cardW - 110).slice(0, 2);
-  let yCursor = cardY + (nameLines.length > 1 ? 188 : 206);
+  let yCursor = cardY + (nameLines.length > 1 ? 174 : 192);
   for (const line of nameLines) {
     ctx.fillText(line, width / 2, yCursor);
     yCursor += 56;
   }
 
   // Divider line
-  const divY = cardY + 294;
+  const divY = cardY + 276;
   ctx.strokeStyle = 'rgba(24, 78, 49, 0.14)';
   ctx.lineWidth = 2;
   ctx.beginPath();
@@ -225,15 +269,15 @@ export async function generateRegistrationPoster({
 
   ctx.fillStyle = '#6c8273';
   ctx.font = '700 18px "DM Sans", "Noto Sans Tamil", sans-serif';
-  ctx.fillText(isTa ? 'இடம் / மாவட்டம்' : 'VILLAGE & DISTRICT', colLeftX, divY + 46);
-  ctx.fillText(isTa ? 'பதிவு தேதி' : 'JOINED ON', colRightX, divY + 46);
+  ctx.fillText(isTa ? 'இடம் / மாவட்டம்' : 'VILLAGE & DISTRICT', colLeftX, divY + 42);
+  ctx.fillText(isTa ? 'பதிவு தேதி' : 'JOINED ON', colRightX, divY + 42);
 
   ctx.fillStyle = '#17402b';
   ctx.font = '700 25px "DM Sans", "Noto Sans Tamil", sans-serif';
   const locationText = `${village}, ${district}`;
   const locLines = wrapText(ctx, locationText, 340).slice(0, 2);
   locLines.forEach((line, idx) => {
-    ctx.fillText(line, colLeftX, divY + 88 + idx * 32);
+    ctx.fillText(line, colLeftX, divY + 82 + idx * 32);
   });
 
   const dateStr = new Date().toLocaleDateString('en-IN', {
@@ -241,29 +285,83 @@ export async function generateRegistrationPoster({
     month: 'short',
     year: 'numeric',
   });
-  ctx.fillText(dateStr, colRightX, divY + 88);
+  ctx.fillText(dateStr, colRightX, divY + 82);
 
   // Motto banner at bottom of card
   ctx.fillStyle = '#edf5e9';
-  drawRoundedRect(ctx, cardX + 44, cardY + cardH - 96, cardW - 88, 62, 16);
+  drawRoundedRect(ctx, cardX + 44, cardY + cardH - 88, cardW - 88, 58, 16);
   ctx.fill();
   ctx.fillStyle = '#1c5a37';
   ctx.font = '700 23px "Noto Sans Tamil", "DM Sans", sans-serif';
-  ctx.fillText('விவசாயம் காப்போம்! விவசாயிகளை உயர்த்துவோம்!', width / 2, cardY + cardH - 64);
+  ctx.fillText('விவசாயம் காப்போம்! விவசாயிகளை உயர்த்துவோம்!', width / 2, cardY + cardH - 59);
 
-  // Poster Footer
+  // Poster Footer Band with Website Link + Scannable QR Code
+  const footerX = cardX;
+  const footerY = 1064;
+  const footerW = cardW;
+  const footerH = 212;
+
+  ctx.fillStyle = 'rgba(8, 28, 17, 0.55)';
+  drawRoundedRect(ctx, footerX, footerY, footerW, footerH, 24);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(217, 173, 78, 0.45)';
+  ctx.lineWidth = 2;
+  drawRoundedRect(ctx, footerX, footerY, footerW, footerH, 24);
+  ctx.stroke();
+
+  const qrBoxSize = 148;
+  const qrBoxX = footerX + footerW - qrBoxSize - 28;
+  const qrBoxY = footerY + 18;
+
+  try {
+    await drawWebsiteQrCode(ctx, {
+      x: qrBoxX,
+      y: qrBoxY,
+      boxSize: qrBoxSize,
+      url: websiteUrl,
+    });
+  } catch {
+    // Keep footer text legible even if QR rendering unexpectedly fails
+  }
+
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#f2d084';
+  ctx.font = '700 14px "DM Sans", "Noto Sans Tamil", sans-serif';
+  ctx.fillText(
+    isTa ? 'QR ஸ்கேன் செய்க' : 'SCAN TO VISIT',
+    qrBoxX + qrBoxSize / 2,
+    qrBoxY + qrBoxSize + 20
+  );
+
+  // Left-aligned footer info & visible website link
+  const infoX = footerX + 34;
+  ctx.textAlign = 'left';
+
   ctx.fillStyle = '#f2d084';
   ctx.font = '700 24px "Noto Sans Tamil", "DM Sans", sans-serif';
-  ctx.fillText('ஒற்றுமை  •  உரிமை  •  முன்னேற்றம்', width / 2, 1164);
+  ctx.fillText('ஒற்றுமை  •  உரிமை  •  முன்னேற்றம்', infoX, footerY + 42);
+
+  ctx.fillStyle = '#a9ceb7';
+  ctx.font = '700 17px "DM Sans", "Noto Sans Tamil", sans-serif';
+  ctx.fillText(
+    isTa ? 'அதிகாரப்பூர்வ இணையதள முகவரி:' : 'OFFICIAL WEBSITE LINK:',
+    infoX,
+    footerY + 84
+  );
+
+  ctx.fillStyle = '#ffffff';
+  ctx.font = '800 23px "DM Sans", sans-serif';
+  ctx.fillText(websiteUrl, infoX, footerY + 118);
 
   ctx.fillStyle = '#d3e5d6';
-  ctx.font = '600 22px "DM Sans", "Noto Sans Tamil", sans-serif';
+  ctx.font = '600 18px "DM Sans", "Noto Sans Tamil", sans-serif';
+  ctx.fillText('Instagram: @namma_uzhavargal', infoX, footerY + 156);
   ctx.fillText(
     isTa
-      ? 'Instagram: @namma_uzhavargal   •   தொடர்பு: நித்தீஷ் யுவராஜ் (9344828072)'
-      : 'Instagram: @namma_uzhavargal   •   Contact: Nitheesh Yuvaraj (9344828072)',
-    width / 2,
-    1228
+      ? 'தொடர்பு: நித்தீஷ் யுவராஜ் (9344828072)'
+      : 'Contact: Nitheesh Yuvaraj (9344828072)',
+    infoX,
+    footerY + 186
   );
 
   return canvas.toDataURL('image/png');
