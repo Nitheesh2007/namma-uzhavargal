@@ -3,13 +3,4 @@ import react from '@vitejs/plugin-react';
 
 export default defineConfig({
   plugins: [react()],
-  server: {
-    proxy: {
-      '/sb': {
-        target: 'https://secmgvrhhpggialirgvm.supabase.co',
-        changeOrigin: true,
-        rewrite: (path) => path.replace(/^\/sb/, ''),
-      },
-    },
-  },
 });

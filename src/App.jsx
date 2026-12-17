@@ -24,10 +24,12 @@ import {
   X,
 } from 'lucide-react';
 import AdminEmailSender from './components/AdminEmailSender';
+import AdminLaunchDetails from './components/AdminLaunchDetails';
 import AdminModules from './components/AdminModules';
 import AgricultureModules from './components/AgricultureModules';
 import CommunitySections from './components/CommunitySections';
 import DistrictSelect from './components/DistrictSelect';
+import LaunchDetailsSection from './components/LaunchDetailsSection';
 import PlaceSelect from './components/PlaceSelect';
 import { isSupabaseConfigured, supabase } from './lib/supabase';
 import { generateRegistrationPoster } from './utils/poster';
@@ -464,6 +466,8 @@ function Home({ lang, registrationCount, onRegistrationSuccess }) {
           </div>
         </div>
       </section>
+
+      <LaunchDetailsSection lang={lang} />
     </>
   );
 }
@@ -1226,6 +1230,11 @@ function Admin({ lang, onRegistrationDeleted }) {
             en: 'Events Management',
             ta: 'நிகழ்வுகள் மேலாண்மை',
           },
+          {
+            id: 'launch',
+            en: 'Website Launch Details',
+            ta: 'இணையதள தொடக்க விவரங்கள்',
+          },
         ].map((tab) => (
           <button
             key={tab.id}
@@ -1357,6 +1366,8 @@ function Admin({ lang, onRegistrationDeleted }) {
         </>
       ) : activeTab === 'messages' ? (
         <AdminEmailSender lang={lang} rows={rows} />
+      ) : activeTab === 'launch' ? (
+        <AdminLaunchDetails lang={lang} />
       ) : (
         <AdminModules mode={activeTab} lang={lang} />
       )}
