@@ -21,12 +21,10 @@ import {
   Users,
   X,
 } from 'lucide-react';
-import AdminLaunchDetails from './components/AdminLaunchDetails';
 import AdminModules from './components/AdminModules';
 import AgricultureModules from './components/AgricultureModules';
 import CommunitySections from './components/CommunitySections';
 import DistrictSelect from './components/DistrictSelect';
-import LaunchDetailsSection from './components/LaunchDetailsSection';
 import PlaceSelect from './components/PlaceSelect';
 import { isSupabaseConfigured, supabase } from './lib/supabase';
 import { generateRegistrationPoster } from './utils/poster';
@@ -433,8 +431,6 @@ function Home({ lang, registrationCount, onRegistrationSuccess }) {
           </div>
         </div>
       </section>
-
-      <LaunchDetailsSection lang={lang} />
     </>
   );
 }
@@ -750,13 +746,46 @@ function Admin({ lang, onRegistrationDeleted }) {
   useEffect(() => {
     if (!isSupabaseConfigured) return;
     let mounted = true;
-    supabase.auth.getSession().then(({ data }) => {
+
+    async function initAdminSession() {
+      const { data: sessionData } = await supabase.auth.getSession();
       if (!mounted) return;
-      setSession(data.session ?? null);
-      if (data.session?.user?.app_metadata?.role === 'admin') {
+      if (!sessionData?.session) {
+        setSession(null);
+        return;
+      }
+
+      const { data: userData, error: userError } = await supabase.auth.getUser();
+      if (!mounted) return;
+      if (userError || !userData?.user) {
+        await supabase.auth.signOut();
+        if (mounted) {
+          setSession(null);
+          setRows([]);
+        }
+        return;
+      }
+
+      let activeSession = sessionData.session;
+      if (
+        userData.user.app_metadata?.role === 'admin' &&
+        activeSession.user?.app_metadata?.role !== 'admin'
+      ) {
+        const { data: refreshed } = await supabase.auth.refreshSession();
+        if (refreshed?.session) {
+          activeSession = refreshed.session;
+        }
+      }
+
+      const mergedSession = { ...activeSession, user: userData.user };
+      setSession(mergedSession);
+      if (userData.user.app_metadata?.role === 'admin') {
         loadRows();
       }
-    });
+    }
+
+    initAdminSession();
+
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, nextSession) => {
@@ -981,11 +1010,6 @@ function Admin({ lang, onRegistrationDeleted }) {
             en: 'Events Management',
             ta: 'நிகழ்வுகள் மேலாண்மை',
           },
-          {
-            id: 'launch',
-            en: 'Website Launch Details',
-            ta: 'இணையதள தொடக்க விவரங்கள்',
-          },
         ].map((tab) => (
           <button
             key={tab.id}
@@ -1115,8 +1139,6 @@ function Admin({ lang, onRegistrationDeleted }) {
         </div>
       </div>
         </>
-      ) : activeTab === 'launch' ? (
-        <AdminLaunchDetails lang={lang} />
       ) : (
         <AdminModules mode={activeTab} lang={lang} />
       )}

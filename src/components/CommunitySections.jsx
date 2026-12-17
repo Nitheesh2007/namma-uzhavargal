@@ -105,8 +105,11 @@ export default function CommunitySections({ lang = 'ta' }) {
       const [updatesRes, schemesRes, eventsRes] = await Promise.all([
         supabase
           .from('agriculture_updates')
-          .select('id, title, description, published_date, image_url, created_at')
+          .select(
+            'id, title, description, published_date, image_url, status, is_published, created_at, updated_at'
+          )
           .eq('status', 'published')
+          .eq('is_published', true)
           .order('published_date', { ascending: false })
           .order('created_at', { ascending: false }),
         supabase

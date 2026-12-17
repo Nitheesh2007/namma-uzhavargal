@@ -167,6 +167,59 @@ const TABLE_BY_MODE = {
   events: 'community_events',
 };
 
+function formatSupabaseError(error, lang) {
+  const code = error?.code || '';
+  const msg = error?.message || '';
+  if (code === '42501' || /row-level security|permission denied/i.test(msg)) {
+    return lang === 'ta'
+      ? 'Supabase பாதுகாப்பு விதியால் அனுமதி மறுக்கப்பட்டது. அங்கீகரிக்கப்பட்ட நிர்வாகி கணக்கில் உள்நுழைந்துள்ளீர்களா எனச் சரிபார்க்கவும்.'
+      : 'Permission denied by Supabase security policy. Please ensure you are signed in as an authorized administrator.';
+  }
+  if (code === 'PGRST204' || code === 'PGRST205' || /schema cache/i.test(msg)) {
+    return lang === 'ta'
+      ? 'தரவுத்தள அட்டவணை அல்லது நெடுவரிசை ஒத்திசைக்கப்படவில்லை. சற்று நேரத்தில் மீண்டும் முயற்சிக்கவும்.'
+      : `Database schema cache mismatch (${msg}). Please refresh and try again.`;
+  }
+  return msg || 'Operation failed.';
+}
+
+function isRowPublished(row, mode) {
+  if (mode === 'updates') {
+    return row.status === 'published' && row.is_published === true;
+  }
+  return row.status === 'published';
+}
+
+async function ensureVerifiedAdminSession(lang) {
+  const {
+    data: { session },
+  } = await supabase.auth.getSession();
+  const {
+    data: { user },
+    error: userError,
+  } = await supabase.auth.getUser();
+
+  if (userError || !user || !session) {
+    throw new Error(
+      lang === 'ta'
+        ? 'உங்கள் நிர்வாகி அமர்வு காலாவதியாகிவிட்டது. தயவுசெய்து மீண்டும் உள்நுழையவும்.'
+        : 'Your admin session is missing or expired. Please sign in again.'
+    );
+  }
+
+  if (user.app_metadata?.role !== 'admin') {
+    throw new Error(
+      lang === 'ta'
+        ? 'இந்த செயலுக்கு நிர்வாகி (admin) அனுமதி தேவை.'
+        : 'Administrator role in Supabase app_metadata is required for this action.'
+    );
+  }
+
+  if (session.user?.app_metadata?.role !== 'admin') {
+    await supabase.auth.refreshSession();
+  }
+}
+
 export default function AdminModules({ mode, lang = 'ta' }) {
   const t = ADMIN_COPY[lang] || ADMIN_COPY.ta;
   const tableName = TABLE_BY_MODE[mode];
@@ -198,12 +251,12 @@ export default function AdminModules({ mode, lang = 'ta' }) {
         .order(orderColumn, { ascending: false })
         .order('created_at', { ascending: false });
       if (error) {
-        setFeedback({ type: 'error', text: error.message });
+        setFeedback({ type: 'error', text: formatSupabaseError(error, lang) });
       } else {
         setRows(data || []);
       }
     } catch (err) {
-      setFeedback({ type: 'error', text: err?.message || 'Failed to load records.' });
+      setFeedback({ type: 'error', text: formatSupabaseError(err, lang) });
     } finally {
       setLoadingList(false);
     }
@@ -261,6 +314,7 @@ export default function AdminModules({ mode, lang = 'ta' }) {
     setFeedback({ type: '', text: '' });
     const previousUrl = form.image_url;
     try {
+      await ensureVerifiedAdminSession(lang);
       const publicUrl = await uploadCommunityImage(file, mode);
       setForm((prev) => ({ ...prev, image_url: publicUrl }));
       if (previousUrl && previousUrl !== publicUrl) {
@@ -288,6 +342,7 @@ export default function AdminModules({ mode, lang = 'ta' }) {
         published_date: form.published_date,
         image_url: form.image_url.trim() || null,
         status: targetStatus,
+        is_published: targetStatus === 'published',
       };
     }
 
@@ -347,13 +402,14 @@ export default function AdminModules({ mode, lang = 'ta' }) {
 
     setSaving(true);
     try {
+      await ensureVerifiedAdminSession(lang);
       const query = editingId
         ? supabase.from(tableName).update(payload).eq('id', editingId)
         : supabase.from(tableName).insert(payload);
 
       const { error } = await query;
       if (error) {
-        setFeedback({ type: 'error', text: error.message });
+        setFeedback({ type: 'error', text: formatSupabaseError(error, lang) });
         return;
       }
 
@@ -361,7 +417,7 @@ export default function AdminModules({ mode, lang = 'ta' }) {
       await loadItems();
       setFeedback({ type: 'success', text: t.savedSuccess });
     } catch (err) {
-      setFeedback({ type: 'error', text: err?.message || 'Save failed.' });
+      setFeedback({ type: 'error', text: formatSupabaseError(err, lang) });
     } finally {
       setSaving(false);
     }
@@ -369,21 +425,28 @@ export default function AdminModules({ mode, lang = 'ta' }) {
 
   async function togglePublishStatus(row) {
     if (!supabase) return;
-    const nextStatus = row.status === 'published' ? 'draft' : 'published';
+    const currentlyPublished = isRowPublished(row, mode);
+    const nextStatus = currentlyPublished ? 'draft' : 'published';
+    const updatePayload =
+      mode === 'updates'
+        ? { status: nextStatus, is_published: !currentlyPublished }
+        : { status: nextStatus };
+
     setFeedback({ type: '', text: '' });
     try {
+      await ensureVerifiedAdminSession(lang);
       const { error } = await supabase
         .from(tableName)
-        .update({ status: nextStatus })
+        .update(updatePayload)
         .eq('id', row.id);
       if (error) {
-        setFeedback({ type: 'error', text: error.message });
+        setFeedback({ type: 'error', text: formatSupabaseError(error, lang) });
         return;
       }
       await loadItems();
       setFeedback({ type: 'success', text: t.statusUpdated });
     } catch (err) {
-      setFeedback({ type: 'error', text: err?.message || 'Status update failed.' });
+      setFeedback({ type: 'error', text: formatSupabaseError(err, lang) });
     }
   }
 
@@ -392,9 +455,10 @@ export default function AdminModules({ mode, lang = 'ta' }) {
     setDeletingId(row.id);
     setFeedback({ type: '', text: '' });
     try {
+      await ensureVerifiedAdminSession(lang);
       const { error } = await supabase.from(tableName).delete().eq('id', row.id);
       if (error) {
-        setFeedback({ type: 'error', text: error.message });
+        setFeedback({ type: 'error', text: formatSupabaseError(error, lang) });
         return;
       }
       if (row.image_url) {
@@ -405,7 +469,7 @@ export default function AdminModules({ mode, lang = 'ta' }) {
       await loadItems();
       setFeedback({ type: 'success', text: t.deletedSuccess });
     } catch (err) {
-      setFeedback({ type: 'error', text: err?.message || 'Delete failed.' });
+      setFeedback({ type: 'error', text: formatSupabaseError(err, lang) });
     } finally {
       setDeletingId(null);
     }
@@ -690,16 +754,18 @@ export default function AdminModules({ mode, lang = 'ta' }) {
                       ? `${row.event_date} · ${row.location}`
                       : t.categories[row.category] || row.category;
 
+                const rowPublished = isRowPublished(row, mode);
+
                 return (
                   <article key={row.id} className="admin-record-card">
                     <div className="admin-record-top">
                       <span
                         className={`status-pill ${
-                          row.status === 'published' ? 'published' : 'draft'
+                          rowPublished ? 'published' : 'draft'
                         }`}
                       >
                         <CheckCircle2 size={12} />
-                        {row.status === 'published' ? t.published : t.draft}
+                        {rowPublished ? t.published : t.draft}
                       </span>
                       {mode === 'events' && (
                         <span className="event-status-badge upcoming">
@@ -730,7 +796,7 @@ export default function AdminModules({ mode, lang = 'ta' }) {
                         className="cancel-mini-btn"
                         onClick={() => togglePublishStatus(row)}
                       >
-                        {row.status === 'published' ? t.makeDraft : t.makePublished}
+                        {rowPublished ? t.makeDraft : t.makePublished}
                       </button>
                       <button
                         type="button"
