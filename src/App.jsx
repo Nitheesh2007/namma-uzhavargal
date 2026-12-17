@@ -1004,6 +1004,16 @@ function Admin({ lang, onRegistrationDeleted }) {
     };
   }, []);
 
+  function formatAuthError(rawMsg) {
+    const msg = String(rawMsg || '');
+    if (/failed to fetch|networkerror|load failed/i.test(msg)) {
+      return lang === 'ta'
+        ? 'இணைய இணைப்புப் பிழை: அங்கீகார சேவையகத்தைத் தொடர்பு கொள்ள முடியவில்லை. இணையத்தைச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.'
+        : 'Network error: Unable to reach the authentication server. Please check your connection and try again.';
+    }
+    return msg || 'Sign in failed.';
+  }
+
   async function signIn(e) {
     e.preventDefault();
     if (!isSupabaseConfigured) {
@@ -1019,16 +1029,7 @@ function Admin({ lang, onRegistrationDeleted }) {
       });
       setLoading(false);
       if (error) {
-        const msg = String(error.message || '');
-        if (msg.toLowerCase().includes('failed to fetch')) {
-          setError(
-            lang === 'ta'
-              ? 'இணைய இணைப்புப் பிழை: அங்கீகார சேவையகத்தைத் தொடர்பு கொள்ள முடியவில்லை. இணையத்தைச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.'
-              : 'Network error: Unable to reach the authentication server. Please check your connection and try again.'
-          );
-        } else {
-          setError(msg);
-        }
+        setError(formatAuthError(error.message));
         return;
       }
       setSession(data.session);
@@ -1037,7 +1038,7 @@ function Admin({ lang, onRegistrationDeleted }) {
       }
     } catch (err) {
       setLoading(false);
-      setError(err?.message || 'Sign in failed.');
+      setError(formatAuthError(err?.message));
     }
   }
 
