@@ -13,11 +13,13 @@ import {
   Menu,
   Moon,
   Phone,
+  Search,
   ShieldCheck,
   Sprout,
   Sun,
   Trash2,
   UserCheck,
+  UserPlus,
   Users,
   X,
 } from 'lucide-react';
@@ -92,6 +94,21 @@ const copy = {
     posterGenerating: 'Generating your personalized poster...',
     downloadPoster: 'Download Poster (PNG)',
     registerAnother: 'Register another person',
+    tabRegister: 'New Registration',
+    tabPosterLookup: 'Download Poster',
+    lookupKicker: 'Already registered? Enter your mobile number or email ID to download your official poster anytime.',
+    lookupInputLabel: 'Registered Mobile Number or Email ID',
+    lookupInputPh: '10-digit mobile number or email ID',
+    lookupInputHint: 'Use the exact mobile number or email ID you provided when registering.',
+    lookupSubmit: 'Find & Generate Poster',
+    lookupSearching: 'Finding your registration...',
+    lookupInvalid: 'Please enter a valid 10-digit mobile number or email address.',
+    lookupNotFound: 'No registration found for this mobile number or email ID. Please check or submit a new registration.',
+    lookupError: 'Could not retrieve your registration right now. Please try again.',
+    posterRetrievedSuccess: 'Your registration poster is ready!',
+    posterRetrievedText: 'Here is your official நம்ம உழவர்கள் supporter poster — download and share it proudly.',
+    searchAnother: 'Find another poster',
+    duplicateLookupCta: 'Download your existing poster →',
     duplicate: 'This mobile number is already registered.',
     invalidEmail: 'Please enter a valid email address or leave the email field empty.',
     required: 'Please complete all required fields correctly.',
@@ -163,6 +180,21 @@ const copy = {
     posterGenerating: 'உங்கள் பதிவு போஸ்டர் உருவாக்கப்படுகிறது...',
     downloadPoster: 'போஸ்டரை பதிவிறக்கவும் (PNG)',
     registerAnother: 'மற்றொருவரைப் பதிவு செய்யவும்',
+    tabRegister: 'புதிய பதிவு',
+    tabPosterLookup: 'போஸ்டர் பதிவிறக்கம்',
+    lookupKicker: 'ஏற்கனவே பதிவு செய்தவரா? உங்கள் கைபேசி எண் அல்லது மின்னஞ்சலை உள்ளிட்டு எப்போது வேண்டுமானாலும் போஸ்டரை பதிவிறக்கலாம்.',
+    lookupInputLabel: 'பதிவு செய்த கைபேசி எண் அல்லது மின்னஞ்சல்',
+    lookupInputPh: '10 இலக்க கைபேசி எண் அல்லது மின்னஞ்சல்',
+    lookupInputHint: 'பதிவு செய்யும் போது நீங்கள் வழங்கிய கைபேசி எண் அல்லது மின்னஞ்சலை உள்ளிடவும்.',
+    lookupSubmit: 'போஸ்டரை உருவாக்கு',
+    lookupSearching: 'பதிவு விவரம் தேடப்படுகிறது...',
+    lookupInvalid: 'சரியான 10 இலக்க கைபேசி எண் அல்லது மின்னஞ்சல் முகவரியை உள்ளிடவும்.',
+    lookupNotFound: 'இந்த கைபேசி எண் அல்லது மின்னஞ்சலில் பதிவு எதுவும் கிடைக்கவில்லை. சரிபார்க்கவும் அல்லது புதிய பதிவைச் செய்யவும்.',
+    lookupError: 'தற்போது பதிவு விவரங்களைப் பெற முடியவில்லை. மீண்டும் முயற்சிக்கவும்.',
+    posterRetrievedSuccess: 'உங்கள் பதிவு போஸ்டர் தயார்!',
+    posterRetrievedText: 'உங்கள் அதிகாரப்பூர்வ நம்ம உழவர்கள் பதிவு போஸ்டர் கீழே தயாராக உள்ளது — பதிவிறக்கிப் பகிரவும்.',
+    searchAnother: 'மற்றொரு போஸ்டரைத் தேடவும்',
+    duplicateLookupCta: 'ஏற்கனவே உள்ள போஸ்டரைப் பதிவிறக்கவும் →',
     duplicate: 'இந்த கைபேசி எண் ஏற்கனவே பதிவு செய்யப்பட்டுள்ளது.',
     invalidEmail: 'சரியான மின்னஞ்சல் முகவரியை உள்ளிடவும் அல்லது காலியாக விடவும்.',
     required: 'அனைத்து தேவையான விவரங்களையும் சரியாக நிரப்பவும்.',
@@ -435,8 +467,28 @@ function Home({ lang, registrationCount, onRegistrationSuccess }) {
   );
 }
 
+function normalizeLookupIdentifier(raw) {
+  const trimmed = String(raw || '').trim();
+  if (!trimmed) return { valid: false, value: '' };
+  if (trimmed.includes('@')) {
+    const lower = trimmed.toLowerCase();
+    if (lower.length > 254 || !EMAIL_REGEX.test(lower)) {
+      return { valid: false, value: '' };
+    }
+    return { valid: true, value: lower };
+  }
+  let digits = trimmed.replace(/\D/g, '');
+  if (digits.length === 12 && digits.startsWith('91')) digits = digits.slice(2);
+  else if (digits.length === 11 && digits.startsWith('0')) digits = digits.slice(1);
+  if (!/^[6-9]\d{9}$/.test(digits)) {
+    return { valid: false, value: '' };
+  }
+  return { valid: true, value: digits };
+}
+
 function Registration({ lang, registrationCount, onRegistrationSuccess }) {
   const t = copy[lang];
+  const [mode, setMode] = useState('register');
   const [form, setForm] = useState({
     full_name: '',
     mobile_number: '',
@@ -446,12 +498,18 @@ function Registration({ lang, registrationCount, onRegistrationSuccess }) {
   });
   const [status, setStatus] = useState('idle');
   const [message, setMessage] = useState('');
+  const [duplicateMobile, setDuplicateMobile] = useState('');
+  const [lookupIdentifier, setLookupIdentifier] = useState('');
+  const [lookupStatus, setLookupStatus] = useState('idle');
+  const [lookupError, setLookupError] = useState('');
+  const [posterSource, setPosterSource] = useState('registered');
   const [registeredMember, setRegisteredMember] = useState(null);
   const [posterUrl, setPosterUrl] = useState('');
   const [posterBusy, setPosterBusy] = useState(false);
 
   const update = (e) => {
     const { name, value } = e.target;
+    setDuplicateMobile('');
     setForm((prev) => ({
       ...prev,
       [name]: name === 'mobile_number' ? value.replace(/\D/g, '').slice(0, 10) : value,
@@ -476,6 +534,17 @@ function Registration({ lang, registrationCount, onRegistrationSuccess }) {
       cancelled = true;
     };
   }, [registeredMember, lang]);
+
+  function switchMode(nextMode) {
+    setMode(nextMode);
+    setStatus('idle');
+    setRegisteredMember(null);
+    setPosterUrl('');
+    setMessage('');
+    setDuplicateMobile('');
+    setLookupError('');
+    setLookupStatus('idle');
+  }
 
   async function submit(e) {
     e.preventDefault();
@@ -516,11 +585,13 @@ function Registration({ lang, registrationCount, onRegistrationSuccess }) {
 
     setStatus('loading');
     setMessage('');
+    setDuplicateMobile('');
     try {
       const { error } = await supabase.from('farmer_registrations').insert(clean);
       if (error) {
         if (error.code === '23505') {
           setMessage(t.duplicate);
+          setDuplicateMobile(clean.mobile_number);
         } else {
           setMessage(error.message || 'Registration failed. Please try again.');
         }
@@ -529,17 +600,67 @@ function Registration({ lang, registrationCount, onRegistrationSuccess }) {
       }
 
       const nextCount = await onRegistrationSuccess();
+      setPosterSource('registered');
       setRegisteredMember({
         full_name: clean.full_name,
         district: clean.district,
         village: clean.village,
         memberNumber: nextCount,
+        createdAt: new Date().toISOString(),
       });
       setStatus('success');
       setForm({ full_name: '', mobile_number: '', email: '', district: '', village: '' });
     } catch (err) {
       setMessage(err?.message || 'Registration failed. Please try again.');
       setStatus('error');
+    }
+  }
+
+  async function submitLookup(e) {
+    e.preventDefault();
+    const parsed = normalizeLookupIdentifier(lookupIdentifier);
+    if (!parsed.valid) {
+      setLookupError(t.lookupInvalid);
+      setLookupStatus('error');
+      return;
+    }
+    if (!isSupabaseConfigured) {
+      setLookupError(t.config);
+      setLookupStatus('error');
+      return;
+    }
+
+    setLookupStatus('loading');
+    setLookupError('');
+    try {
+      const { data, error: rpcError } = await supabase.rpc('get_registration_for_poster', {
+        p_identifier: parsed.value,
+      });
+      if (rpcError) {
+        setLookupError(rpcError.message || t.lookupError);
+        setLookupStatus('error');
+        return;
+      }
+      const row = Array.isArray(data) ? data[0] : data;
+      if (!row || !row.full_name) {
+        setLookupError(t.lookupNotFound);
+        setLookupStatus('error');
+        return;
+      }
+
+      setPosterSource('retrieved');
+      setRegisteredMember({
+        full_name: row.full_name,
+        district: row.district,
+        village: row.village,
+        memberNumber: row.member_number,
+        createdAt: row.created_at,
+      });
+      setStatus('success');
+      setLookupStatus('idle');
+    } catch (err) {
+      setLookupError(err?.message || t.lookupError);
+      setLookupStatus('error');
     }
   }
 
@@ -580,13 +701,36 @@ function Registration({ lang, registrationCount, onRegistrationSuccess }) {
       </div>
 
       <div className="form-card">
+        <div className="form-mode-tabs" role="tablist" aria-label="Registration options">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={mode === 'register'}
+            className={mode === 'register' ? 'form-mode-tab active' : 'form-mode-tab'}
+            onClick={() => switchMode('register')}
+          >
+            <UserPlus size={15} />
+            {t.tabRegister}
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={mode === 'lookup'}
+            className={mode === 'lookup' ? 'form-mode-tab active' : 'form-mode-tab'}
+            onClick={() => switchMode('lookup')}
+          >
+            <Download size={15} />
+            {t.tabPosterLookup}
+          </button>
+        </div>
+
         {status === 'success' ? (
           <div className="success-state">
             <div className="success-icon">
               <CheckCircle2 size={34} />
             </div>
-            <h3>{t.success}</h3>
-            <p>{t.successText}</p>
+            <h3>{posterSource === 'retrieved' ? t.posterRetrievedSuccess : t.success}</h3>
+            <p>{posterSource === 'retrieved' ? t.posterRetrievedText : t.successText}</p>
 
             <div className="poster-preview-wrap">
               {posterBusy || !posterUrl ? (
@@ -612,10 +756,51 @@ function Registration({ lang, registrationCount, onRegistrationSuccess }) {
                 </a>
               )}
               <button type="button" className="button secondary" onClick={resetSuccess}>
-                {t.registerAnother}
+                {posterSource === 'retrieved' ? t.searchAnother : t.registerAnother}
               </button>
             </div>
           </div>
+        ) : mode === 'lookup' ? (
+          <form onSubmit={submitLookup} className="lookup-form">
+            <p className="lookup-intro">{t.lookupKicker}</p>
+            <div className="form-grid">
+              <label className="full-span">
+                <span className="label-with-icon">
+                  <Search size={14} />
+                  {t.lookupInputLabel}
+                </span>
+                <input
+                  type="text"
+                  name="lookup_identifier"
+                  value={lookupIdentifier}
+                  onChange={(e) => {
+                    setLookupIdentifier(e.target.value);
+                    if (lookupError) setLookupError('');
+                  }}
+                  placeholder={t.lookupInputPh}
+                  autoComplete="off"
+                  required
+                  maxLength={254}
+                />
+                <small className="field-hint">{t.lookupInputHint}</small>
+              </label>
+            </div>
+
+            {lookupError && (
+              <div className={lookupStatus === 'error' ? 'form-message error' : 'form-message'}>
+                {lookupError}
+              </div>
+            )}
+
+            <button
+              type="submit"
+              className="button primary submit-button"
+              disabled={lookupStatus === 'loading'}
+            >
+              {lookupStatus === 'loading' ? t.lookupSearching : t.lookupSubmit}
+              <Download size={18} />
+            </button>
+          </form>
         ) : (
           <form onSubmit={submit}>
             <div className="form-grid">
@@ -692,7 +877,20 @@ function Registration({ lang, registrationCount, onRegistrationSuccess }) {
 
             {message && (
               <div className={status === 'error' ? 'form-message error' : 'form-message'}>
-                {message}
+                <span>{message}</span>
+                {duplicateMobile && (
+                  <button
+                    type="button"
+                    className="inline-action-btn"
+                    onClick={() => {
+                      const mobile = duplicateMobile;
+                      switchMode('lookup');
+                      setLookupIdentifier(mobile);
+                    }}
+                  >
+                    {t.duplicateLookupCta}
+                  </button>
+                )}
               </div>
             )}
 

@@ -90,6 +90,7 @@ export async function generateRegistrationPoster({
   district,
   village,
   memberNumber,
+  createdAt,
   lang = 'en',
   websiteUrl = WEBSITE_URL,
 }) {
@@ -280,7 +281,9 @@ export async function generateRegistrationPoster({
     ctx.fillText(line, colLeftX, divY + 82 + idx * 32);
   });
 
-  const dateStr = new Date().toLocaleDateString('en-IN', {
+  const parsedDate = createdAt ? new Date(createdAt) : new Date();
+  const dateObj = Number.isNaN(parsedDate.getTime()) ? new Date() : parsedDate;
+  const dateStr = dateObj.toLocaleDateString('en-IN', {
     day: '2-digit',
     month: 'short',
     year: 'numeric',
