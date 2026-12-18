@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link, Route, Routes, useLocation } from 'react-router-dom';
 import {
   ArrowRight,
+  ArrowUp,
   Award,
   CheckCircle2,
   Download,
@@ -236,8 +237,23 @@ function ScrollToHash() {
 
 function Header({ lang, setLang, theme, setTheme }) {
   const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const [scrollPct, setScrollPct] = useState(0);
   const { pathname } = useLocation();
   const t = copy[lang];
+
+  useEffect(() => {
+    function onScroll() {
+      const y = window.scrollY || 0;
+      setScrolled(y > 20);
+      const docHeight =
+        document.documentElement.scrollHeight - document.documentElement.clientHeight;
+      setScrollPct(docHeight > 0 ? Math.min(100, Math.round((y / docHeight) * 100)) : 0);
+    }
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, [pathname]);
 
   function goToSection(e, id) {
     setOpen(false);
@@ -252,7 +268,8 @@ function Header({ lang, setLang, theme, setTheme }) {
   }
 
   return (
-    <header className="header">
+    <header className={scrolled ? 'header header-scrolled' : 'header'}>
+      <div className="scroll-progress-bar" style={{ width: `${scrollPct}%` }} aria-hidden="true" />
       <Link to="/" className="brand" onClick={() => setOpen(false)}>
         <span className="brand-mark">
           <img src="/logo.jpg" alt="நம்ம உழவர்கள்" className="brand-logo" />
@@ -325,6 +342,67 @@ function Home({ lang, registrationCount, onRegistrationSuccess }) {
   const t = copy[lang];
   const displayCount =
     registrationCount === null ? '—' : registrationCount.toLocaleString('en-IN');
+  const [showBackTop, setShowBackTop] = useState(false);
+
+  useEffect(() => {
+    function onScrollTopCheck() {
+      setShowBackTop((window.scrollY || 0) > 520);
+    }
+    onScrollTopCheck();
+    window.addEventListener('scroll', onScrollTopCheck, { passive: true });
+    return () => window.removeEventListener('scroll', onScrollTopCheck);
+  }, []);
+
+  useEffect(() => {
+    const selector =
+      '.value-card, .community-card, .registration-counter-card, .form-card, .coordinator-card, .launch-card, .module-empty-card';
+    const seen = new WeakSet();
+
+    const observer =
+      typeof IntersectionObserver !== 'undefined'
+        ? new IntersectionObserver(
+            (entries) => {
+              entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                  entry.target.classList.remove('reveal-pending');
+                  entry.target.classList.add('reveal-visible');
+                  observer.unobserve(entry.target);
+                }
+              });
+            },
+            { threshold: 0.08, rootMargin: '0px 0px -36px 0px' }
+          )
+        : null;
+
+    function scanTargets() {
+      document.querySelectorAll(selector).forEach((el, index) => {
+        if (seen.has(el)) return;
+        seen.add(el);
+        const rect = el.getBoundingClientRect();
+        if (!observer || rect.top <= window.innerHeight * 0.96) {
+          el.classList.add('reveal-visible');
+          return;
+        }
+        el.style.setProperty('--reveal-delay', `${Math.min((index % 3) * 70, 210)}ms`);
+        el.classList.add('reveal-pending');
+        observer.observe(el);
+      });
+    }
+
+    scanTargets();
+    const mutationObserver =
+      typeof MutationObserver !== 'undefined'
+        ? new MutationObserver(() => scanTargets())
+        : null;
+    if (mutationObserver) {
+      mutationObserver.observe(document.body, { childList: true, subtree: true });
+    }
+
+    return () => {
+      if (observer) observer.disconnect();
+      if (mutationObserver) mutationObserver.disconnect();
+    };
+  }, []);
 
   return (
     <>
@@ -468,6 +546,16 @@ function Home({ lang, registrationCount, onRegistrationSuccess }) {
       </section>
 
       <LaunchDetailsSection lang={lang} />
+
+      <button
+        type="button"
+        className={showBackTop ? 'back-to-top visible' : 'back-to-top'}
+        onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+        aria-label={lang === 'ta' ? 'மேலே செல்லவும்' : 'Back to top'}
+        title={lang === 'ta' ? 'மேலே செல்லவும்' : 'Back to top'}
+      >
+        <ArrowUp size={18} />
+      </button>
     </>
   );
 }
