@@ -53,3 +53,14 @@ export async function deleteCommunityImageByUrl(publicUrl) {
     // non-fatal cleanup error
   }
 }
+
+export function handleStorageImageError(event) {
+  const img = event?.currentTarget;
+  if (!img || img.dataset.proxyTried === '1') return;
+  const src = img.getAttribute('src') || img.src || '';
+  const marker = '/storage/v1/object/public/';
+  const idx = src.indexOf(marker);
+  if (idx === -1 || src.startsWith('/api/sb')) return;
+  img.dataset.proxyTried = '1';
+  img.src = `/api/sb${src.slice(idx)}`;
+}

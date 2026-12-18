@@ -16,8 +16,11 @@ export default async function handler(req, res) {
   }
 
   const rawPath = req.url || '/';
-  const subPath = rawPath.replace(/^\/api\/sb/, '') || '/';
-  const targetUrl = `${baseUrl}${subPath.startsWith('/') ? '' : '/'}${subPath}`;
+  const withoutPrefix = rawPath.replace(/^\/api\/sb/, '') || '/';
+  const urlObj = new URL(withoutPrefix.startsWith('/') ? withoutPrefix : `/${withoutPrefix}`, 'http://localhost');
+  urlObj.searchParams.delete('...path');
+  const subPath = `${urlObj.pathname}${urlObj.search}`;
+  const targetUrl = `${baseUrl}${subPath}`;
 
   const forwardHeaders = {};
   for (const [key, value] of Object.entries(req.headers || {})) {

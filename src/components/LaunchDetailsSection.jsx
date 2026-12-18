@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Award, Calendar, MapPin } from 'lucide-react';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
+import { handleStorageImageError } from '../utils/storage';
 
 const LAUNCH_COPY = {
   en: {
@@ -52,6 +53,7 @@ export function LaunchDetailsCard({ record, lang = 'ta' }) {
               src={record.photograph_url}
               alt={record.inaugurated_by}
               className="launch-portrait-img"
+              onError={handleStorageImageError}
             />
           </div>
         </div>

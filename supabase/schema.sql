@@ -1,6 +1,8 @@
 create extension if not exists pgcrypto;
 
 create schema if not exists private;
+revoke all on schema private from public;
+grant usage on schema private to authenticated;
 
 create table if not exists public.farmer_registrations (
   id uuid primary key default gen_random_uuid(),
@@ -60,15 +62,16 @@ create policy "Admins can read registrations"
 on public.farmer_registrations
 for select
 to authenticated
-using (((select auth.jwt()) -> 'app_metadata' ->> 'role') = 'admin');
+using ((select private.is_admin()));
 
 drop policy if exists "Admins can delete registrations" on public.farmer_registrations;
 create policy "Admins can delete registrations"
 on public.farmer_registrations
 for delete
 to authenticated
-using (((select auth.jwt()) -> 'app_metadata' ->> 'role') = 'admin');
+using ((select private.is_admin()));
 
+revoke all on public.farmer_registrations from public, anon, authenticated;
 grant insert on public.farmer_registrations to anon, authenticated;
 grant select, delete on public.farmer_registrations to authenticated;
 
@@ -87,6 +90,7 @@ for select
 to anon, authenticated
 using (true);
 
+revoke all on public.registration_stats from public, anon, authenticated;
 grant select on public.registration_stats to anon, authenticated;
 
 insert into public.registration_stats (id, total_count, updated_at)
@@ -346,6 +350,7 @@ for delete
 to authenticated
 using ((select private.is_admin()));
 
+revoke all on public.agriculture_updates from public, anon, authenticated;
 grant select on public.agriculture_updates to anon, authenticated;
 grant insert, update, delete on public.agriculture_updates to authenticated;
 
@@ -413,6 +418,7 @@ for delete
 to authenticated
 using ((select private.is_admin()));
 
+revoke all on public.government_schemes from public, anon, authenticated;
 grant select on public.government_schemes to anon, authenticated;
 grant insert, update, delete on public.government_schemes to authenticated;
 
@@ -479,6 +485,7 @@ for delete
 to authenticated
 using ((select private.is_admin()));
 
+revoke all on public.community_events from public, anon, authenticated;
 grant select on public.community_events to anon, authenticated;
 grant insert, update, delete on public.community_events to authenticated;
 
@@ -577,7 +584,7 @@ for delete
 to authenticated
 using ((select private.is_admin()));
 
-revoke all on public.email_broadcasts from public;
+revoke all on public.email_broadcasts from public, anon, authenticated;
 grant select, insert, delete on public.email_broadcasts to authenticated;
 
 create index if not exists email_broadcasts_created_at_idx
@@ -651,7 +658,7 @@ for delete
 to authenticated
 using ((select private.is_admin()));
 
-revoke all on public.website_launch_details from public;
+revoke all on public.website_launch_details from public, anon, authenticated;
 grant select on public.website_launch_details to anon, authenticated;
 grant insert, update, delete on public.website_launch_details to authenticated;
 

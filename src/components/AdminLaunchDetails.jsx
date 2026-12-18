@@ -12,7 +12,11 @@ import {
   X,
 } from 'lucide-react';
 import { supabase } from '../lib/supabase';
-import { deleteCommunityImageByUrl, uploadCommunityImage } from '../utils/storage';
+import {
+  deleteCommunityImageByUrl,
+  handleStorageImageError,
+  uploadCommunityImage,
+} from '../utils/storage';
 import { LaunchDetailsCard } from './LaunchDetailsSection';
 
 const DEFAULT_WEBSITE_NAME = 'நம்ம உழவர்கள் | NAMMA UZHAVARGAL';
@@ -589,7 +593,11 @@ export default function AdminLaunchDetails({ lang = 'ta' }) {
 
                 {form.photograph_url && (
                   <div className="admin-launch-photo-preview">
-                    <img src={form.photograph_url} alt="Inauguration person preview" />
+                    <img
+                      src={form.photograph_url}
+                      alt="Inauguration person preview"
+                      onError={handleStorageImageError}
+                    />
                     <button
                       type="button"
                       className="cancel-mini-btn"
@@ -657,6 +665,7 @@ export default function AdminLaunchDetails({ lang = 'ta' }) {
                         src={row.photograph_url}
                         alt={row.inaugurated_by}
                         className="admin-launch-thumb"
+                        onError={handleStorageImageError}
                       />
                     )}
                     <div className="admin-launch-row-info">

@@ -515,9 +515,16 @@ function Registration({ lang, registrationCount, onRegistrationSuccess }) {
   const update = (e) => {
     const { name, value } = e.target;
     setDuplicateMobile('');
+    let nextVal = value;
+    if (name === 'mobile_number') {
+      let digits = value.replace(/\D/g, '');
+      if (digits.length === 12 && digits.startsWith('91')) digits = digits.slice(2);
+      else if (digits.length === 11 && digits.startsWith('0')) digits = digits.slice(1);
+      nextVal = digits.slice(0, 10);
+    }
     setForm((prev) => ({
       ...prev,
-      [name]: name === 'mobile_number' ? value.replace(/\D/g, '').slice(0, 10) : value,
+      [name]: nextVal,
     }));
   };
 
@@ -920,6 +927,7 @@ function Admin({ lang, onRegistrationDeleted }) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [session, setSession] = useState(null);
+  const [authChecking, setAuthChecking] = useState(isSupabaseConfigured);
   const [rows, setRows] = useState([]);
   const [search, setSearch] = useState('');
   const [district, setDistrict] = useState('all');
@@ -947,43 +955,50 @@ function Admin({ lang, onRegistrationDeleted }) {
   }
 
   useEffect(() => {
-    if (!isSupabaseConfigured) return;
+    if (!isSupabaseConfigured) {
+      setAuthChecking(false);
+      return;
+    }
     let mounted = true;
 
     async function initAdminSession() {
-      const { data: sessionData } = await supabase.auth.getSession();
-      if (!mounted) return;
-      if (!sessionData?.session) {
-        setSession(null);
-        return;
-      }
-
-      const { data: userData, error: userError } = await supabase.auth.getUser();
-      if (!mounted) return;
-      if (userError || !userData?.user) {
-        await supabase.auth.signOut();
-        if (mounted) {
+      try {
+        const { data: sessionData } = await supabase.auth.getSession();
+        if (!mounted) return;
+        if (!sessionData?.session) {
           setSession(null);
-          setRows([]);
+          return;
         }
-        return;
-      }
 
-      let activeSession = sessionData.session;
-      if (
-        userData.user.app_metadata?.role === 'admin' &&
-        activeSession.user?.app_metadata?.role !== 'admin'
-      ) {
-        const { data: refreshed } = await supabase.auth.refreshSession();
-        if (refreshed?.session) {
-          activeSession = refreshed.session;
+        const { data: userData, error: userError } = await supabase.auth.getUser();
+        if (!mounted) return;
+        if (userError || !userData?.user) {
+          await supabase.auth.signOut();
+          if (mounted) {
+            setSession(null);
+            setRows([]);
+          }
+          return;
         }
-      }
 
-      const mergedSession = { ...activeSession, user: userData.user };
-      setSession(mergedSession);
-      if (userData.user.app_metadata?.role === 'admin') {
-        loadRows();
+        let activeSession = sessionData.session;
+        if (
+          userData.user.app_metadata?.role === 'admin' &&
+          activeSession.user?.app_metadata?.role !== 'admin'
+        ) {
+          const { data: refreshed } = await supabase.auth.refreshSession();
+          if (refreshed?.session) {
+            activeSession = refreshed.session;
+          }
+        }
+
+        const mergedSession = { ...activeSession, user: userData.user };
+        setSession(mergedSession);
+        if (userData.user.app_metadata?.role === 'admin') {
+          loadRows();
+        }
+      } finally {
+        if (mounted) setAuthChecking(false);
       }
     }
 
@@ -991,11 +1006,16 @@ function Admin({ lang, onRegistrationDeleted }) {
 
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+    } = supabase.auth.onAuthStateChange((event, nextSession) => {
       if (!mounted) return;
       setSession(nextSession ?? null);
       if (!nextSession) {
         setRows([]);
+      } else if (
+        (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED') &&
+        nextSession.user?.app_metadata?.role === 'admin'
+      ) {
+        loadRows();
       }
     });
     return () => {
@@ -1058,12 +1078,18 @@ function Admin({ lang, onRegistrationDeleted }) {
     setDeletingId(row.id);
     setError('');
     try {
-      const { error } = await supabase
+      const { data: deletedRows, error } = await supabase
         .from('farmer_registrations')
         .delete()
-        .eq('id', row.id);
+        .eq('id', row.id)
+        .select('id');
       if (error) {
         setError(error.message);
+        setDeletingId(null);
+        return;
+      }
+      if (!deletedRows || deletedRows.length === 0) {
+        setError('Permission denied or registration was already removed.');
         setDeletingId(null);
         return;
       }
@@ -1110,6 +1136,20 @@ function Admin({ lang, onRegistrationDeleted }) {
     a.download = 'namma-uzhavargal-registrations.csv';
     a.click();
     URL.revokeObjectURL(url);
+  }
+
+  if (authChecking) {
+    return (
+      <main className="admin-page">
+        <div className="admin-card">
+          <div className="admin-logo">
+            <ShieldCheck size={28} />
+          </div>
+          <div className="section-kicker">NAMMA UZHAVARGAL</div>
+          <h1>{lang === 'ta' ? 'அமர்வு சரிபார்க்கப்படுகிறது...' : 'Verifying session...'}</h1>
+        </div>
+      </main>
+    );
   }
 
   if (!session) {

@@ -11,7 +11,11 @@ import {
   X,
 } from 'lucide-react';
 import { supabase } from '../lib/supabase';
-import { deleteCommunityImageByUrl, uploadCommunityImage } from '../utils/storage';
+import {
+  deleteCommunityImageByUrl,
+  handleStorageImageError,
+  uploadCommunityImage,
+} from '../utils/storage';
 
 const ADMIN_COPY = {
   en: {
@@ -670,7 +674,7 @@ export default function AdminModules({ mode, lang = 'ta' }) {
               </label>
               {form.image_url && (
                 <div className="admin-image-preview">
-                  <img src={form.image_url} alt="Uploaded preview" />
+                  <img src={form.image_url} alt="Uploaded preview" onError={handleStorageImageError} />
                   <button
                     type="button"
                     className="cancel-mini-btn"
@@ -768,7 +772,11 @@ export default function AdminModules({ mode, lang = 'ta' }) {
                         {rowPublished ? t.published : t.draft}
                       </span>
                       {mode === 'events' && (
-                        <span className="event-status-badge upcoming">
+                        <span
+                          className={`event-status-badge ${
+                            row.event_status === 'completed' ? 'completed' : 'upcoming'
+                          }`}
+                        >
                           {t.eventStatuses[row.event_status] || row.event_status}
                         </span>
                       )}

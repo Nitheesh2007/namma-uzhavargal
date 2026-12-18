@@ -8,6 +8,7 @@ import {
   Newspaper,
 } from 'lucide-react';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
+import { handleStorageImageError } from '../utils/storage';
 
 const SECTION_COPY = {
   en: {
@@ -176,7 +177,7 @@ export default function CommunitySections({ lang = 'ta' }) {
                 <article key={item.id} className="community-card">
                   {item.image_url && (
                     <div className="community-card-media">
-                      <img src={item.image_url} alt={item.title} loading="lazy" />
+                      <img src={item.image_url} alt={item.title} loading="lazy" onError={handleStorageImageError} />
                     </div>
                   )}
                   <div className="community-card-body">
@@ -213,7 +214,7 @@ export default function CommunitySections({ lang = 'ta' }) {
                 <article key={item.id} className="community-card">
                   {item.image_url && (
                     <div className="community-card-media">
-                      <img src={item.image_url} alt={item.scheme_name} loading="lazy" />
+                      <img src={item.image_url} alt={item.scheme_name} loading="lazy" onError={handleStorageImageError} />
                     </div>
                   )}
                   <div className="community-card-body">
@@ -288,7 +289,7 @@ export default function CommunitySections({ lang = 'ta' }) {
                     <article key={ev.id} className="community-card">
                       {ev.image_url && (
                         <div className="community-card-media">
-                          <img src={ev.image_url} alt={ev.event_name} loading="lazy" />
+                          <img src={ev.image_url} alt={ev.event_name} loading="lazy" onError={handleStorageImageError} />
                         </div>
                       )}
                       <div className="community-card-body">

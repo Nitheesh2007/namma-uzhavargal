@@ -178,8 +178,14 @@ export default function AdminEmailSender({ lang = 'ta', rows = [] }) {
       });
 
       if (error) {
-        setStatusType('error');
-        setStatusMsg(error.message || 'Failed to invoke email sender.');
+        const msg = String(error.message || '');
+        if (/failed to send a request to the edge function|404|not found/i.test(msg)) {
+          setStatusType('warning');
+          setStatusMsg(`${t.mailerNoticeTitle}: ${t.mailerNoticeBody}`);
+        } else {
+          setStatusType('error');
+          setStatusMsg(msg || 'Failed to invoke email sender.');
+        }
         setConfirming(false);
         return;
       }
@@ -240,7 +246,7 @@ export default function AdminEmailSender({ lang = 'ta', rows = [] }) {
     window.location.href = mailtoUrl;
 
     if (supabase) {
-      await supabase.from('email_broadcasts').insert({
+      const { error: logErr } = await supabase.from('email_broadcasts').insert({
         subject: subject.trim(),
         message: message.trim(),
         target_district: targetDistrict,
@@ -250,13 +256,23 @@ export default function AdminEmailSender({ lang = 'ta', rows = [] }) {
         delivery_method: 'mailto',
         status: 'composed',
       });
+      if (logErr) {
+        setStatusType('error');
+        setStatusMsg(logErr.message || 'Could not record email history.');
+        return;
+      }
       loadHistory();
     }
   }
 
   async function handleDeleteHistory(id) {
     if (!supabase || !id) return;
-    await supabase.from('email_broadcasts').delete().eq('id', id);
+    const { error: delErr } = await supabase.from('email_broadcasts').delete().eq('id', id);
+    if (delErr) {
+      setStatusType('error');
+      setStatusMsg(delErr.message || 'Failed to delete broadcast history.');
+      return;
+    }
     setConfirmDeleteId(null);
     setHistory((prev) => prev.filter((item) => item.id !== id));
   }
