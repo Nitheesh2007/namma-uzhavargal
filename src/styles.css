@@ -3844,3 +3844,1523 @@ td {
     height: 40px;
   }
 }
+
+
+/* ==========================================================================
+   Colorful Multi-Accent Theme, Floating Orbs, Daily Prices, Crop Loan & Vibrant Admin UI
+   ========================================================================== */
+
+/* Floating Aurora Orbs in Hero */
+.hero-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(55px);
+  opacity: 0.55;
+  pointer-events: none;
+  z-index: 0;
+  animation: orbDrift 12s ease-in-out infinite alternate;
+}
+
+.hero-orb.orb-gold {
+  width: 340px;
+  height: 340px;
+  top: -70px;
+  right: 8%;
+  background: radial-gradient(circle, rgba(244, 180, 48, 0.42), transparent 70%);
+}
+
+.hero-orb.orb-emerald {
+  width: 300px;
+  height: 300px;
+  bottom: -90px;
+  left: -40px;
+  background: radial-gradient(circle, rgba(31, 157, 85, 0.28), transparent 70%);
+  animation-delay: -4s;
+}
+
+.hero-orb.orb-teal {
+  width: 240px;
+  height: 240px;
+  top: 38%;
+  left: 44%;
+  background: radial-gradient(circle, rgba(14, 165, 164, 0.18), transparent 70%);
+  animation-delay: -7s;
+}
+
+@keyframes orbDrift {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  100% {
+    transform: translate3d(24px, -18px, 0) scale(1.08);
+  }
+}
+
+/* Vibrant Value Cards & Hero Gradient Details */
+.eyebrow {
+  background: linear-gradient(135deg, #e5f5de 0%, #fff4d6 100%);
+  border-color: #d6c57a;
+  color: #195634;
+  box-shadow: 0 6px 16px rgba(213, 171, 76, 0.16);
+}
+
+.value-card:nth-child(1) span {
+  background: linear-gradient(135deg, #dff5e6, #bde8cb);
+  color: #156e3f;
+}
+
+.value-card:nth-child(2) span {
+  background: linear-gradient(135deg, #fff1d4, #fbe0a3);
+  color: #a8640b;
+}
+
+.value-card:nth-child(3) span {
+  background: linear-gradient(135deg, #dff4f3, #b9e7e4);
+  color: #0e706c;
+}
+
+.value-card:nth-child(2)::before {
+  background: linear-gradient(90deg, #e09f1f, #f5c542);
+}
+
+.value-card:nth-child(3)::before {
+  background: linear-gradient(90deg, #0e8a7d, #38bdf8);
+}
+
+.kicker-amber {
+  background: rgba(217, 119, 6, 0.11);
+  border-color: rgba(217, 119, 6, 0.25);
+  color: #a85408;
+}
+
+.kicker-indigo {
+  background: rgba(37, 99, 235, 0.1);
+  border-color: rgba(37, 99, 235, 0.22);
+  color: #1d4ed8;
+}
+
+/* ==========================================================================
+   Daily District Crop Prices Section
+   ========================================================================== */
+.prices-section {
+  background:
+    radial-gradient(circle at 12% 15%, rgba(245, 184, 65, 0.14), transparent 40%),
+    radial-gradient(circle at 88% 85%, rgba(16, 150, 120, 0.1), transparent 42%),
+    linear-gradient(180deg, #fffdf6 0%, #f4faf1 100%);
+  border-top: 1px solid #e7ece0;
+  border-bottom: 1px solid #e2ece0;
+}
+
+.prices-banner-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+
+.prices-banner-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-radius: 12px;
+  background: #ffffff;
+  border: 1px solid #dce7d8;
+  font-size: 13px;
+  color: #214e35;
+  box-shadow: 0 8px 22px rgba(22, 57, 41, 0.05);
+}
+
+.prices-banner-item.frp-pill {
+  background: linear-gradient(135deg, #fff7e2 0%, #f1faee 100%);
+  border-color: #e6cf8b;
+  color: #5b450f;
+  font-weight: 600;
+}
+
+.prices-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.prices-search-wrap {
+  position: relative;
+  flex: 1;
+  min-width: 240px;
+}
+
+.prices-search-icon {
+  position: absolute;
+  left: 13px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #5b7967;
+  pointer-events: none;
+}
+
+.prices-search-input {
+  padding-left: 38px !important;
+  max-width: none !important;
+  width: 100%;
+}
+
+.view-switch {
+  display: inline-flex;
+  padding: 4px;
+  border-radius: 10px;
+  background: #ffffff;
+  border: 1px solid #d7e4d5;
+  gap: 4px;
+}
+
+.view-switch-btn {
+  border: 0;
+  background: transparent;
+  color: #466653;
+  padding: 7px 12px;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease;
+}
+
+.view-switch-btn.active {
+  background: #1c613b;
+  color: #ffffff;
+}
+
+.season-pill.crop-pill-turmeric.active {
+  background: linear-gradient(135deg, #d97706, #b45309);
+  border-color: #b45309;
+  color: #ffffff;
+}
+
+.season-pill.crop-pill-sugarcane.active {
+  background: linear-gradient(135deg, #0d9488, #0f766e);
+  border-color: #0f766e;
+  color: #ffffff;
+}
+
+.season-pill.crop-pill-banana.active {
+  background: linear-gradient(135deg, #65a30d, #4d7c0f);
+  border-color: #4d7c0f;
+  color: #ffffff;
+}
+
+.prices-count-row {
+  margin-bottom: 16px;
+  font-size: 12px;
+  color: #597262;
+}
+
+.prices-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+}
+
+.price-district-card {
+  background: #ffffff;
+  border: 1px solid #dfeae0;
+  border-radius: 18px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  box-shadow: 0 12px 30px rgba(22, 57, 41, 0.05);
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.price-district-card:hover {
+  transform: translateY(-4px);
+  border-color: #a9ccae;
+  box-shadow: 0 20px 44px rgba(22, 57, 41, 0.11);
+}
+
+.price-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.price-district-title {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #16492d;
+}
+
+.price-district-title h3 {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.35;
+}
+
+.price-date-badge {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: #edf5ea;
+  color: #1f5e39;
+  white-space: nowrap;
+}
+
+.price-crops-stack {
+  display: grid;
+  gap: 10px;
+}
+
+.crop-price-box {
+  padding: 11px 13px;
+  border-radius: 12px;
+  border: 1px solid transparent;
+  display: grid;
+  gap: 4px;
+}
+
+.crop-price-box.crop-turmeric {
+  background: linear-gradient(135deg, #fff9eb 0%, #fef3d6 100%);
+  border-color: #f3d794;
+}
+
+.crop-price-box.crop-sugarcane {
+  background: linear-gradient(135deg, #effcf9 0%, #dcf7f1 100%);
+  border-color: #a7e3d6;
+}
+
+.crop-price-box.crop-banana {
+  background: linear-gradient(135deg, #f5fce9 0%, #e7f6cd 100%);
+  border-color: #c7e693;
+}
+
+.crop-price-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.crop-price-head small {
+  font-size: 10px;
+  color: #546859;
+  font-weight: 600;
+}
+
+.crop-tag {
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  padding: 3px 8px;
+  border-radius: 999px;
+}
+
+.crop-tag.turmeric {
+  background: #f59e0b;
+  color: #ffffff;
+}
+
+.crop-tag.sugarcane {
+  background: #0d9488;
+  color: #ffffff;
+}
+
+.crop-tag.banana {
+  background: #65a30d;
+  color: #ffffff;
+}
+
+.crop-price-value {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.crop-price-value strong {
+  font-size: 16px;
+  font-weight: 800;
+  color: #143624;
+}
+
+.crop-price-value span {
+  font-size: 11px;
+  font-weight: 600;
+  color: #4f6657;
+}
+
+.crop-kg-hint {
+  font-size: 11px;
+  color: #586f60;
+}
+
+.official-sources-bar {
+  margin-top: 22px;
+  padding: 13px 18px;
+  border-radius: 14px;
+  background: #ffffff;
+  border: 1px solid #dce7d8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  color: #4c6656;
+}
+
+.official-sources-bar a {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: #eef6eb;
+  color: #185734;
+  font-weight: 700;
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+
+.official-sources-bar a:hover {
+  transform: translateY(-1px);
+  background: #dcf0d6;
+}
+
+/* ==========================================================================
+   Official Crop Loan Section
+   ========================================================================== */
+.crop-loan-section {
+  background:
+    radial-gradient(circle at 86% 18%, rgba(37, 99, 235, 0.08), transparent 42%),
+    radial-gradient(circle at 12% 82%, rgba(16, 185, 129, 0.1), transparent 44%),
+    linear-gradient(180deg, #ffffff 0%, #f4f8fc 100%);
+  border-bottom: 1px solid #e2e9f0;
+}
+
+.loan-highlights-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.loan-highlight-card {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 20px;
+  border-radius: 18px;
+  background: #ffffff;
+  border: 1px solid #dde6ec;
+  box-shadow: 0 12px 30px rgba(20, 56, 48, 0.06);
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
+}
+
+.loan-highlight-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 18px 40px rgba(20, 56, 48, 0.1);
+}
+
+.loan-highlight-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+}
+
+.loan-highlight-card.tone-emerald::before {
+  background: linear-gradient(90deg, #16a34a, #4ade80);
+}
+
+.loan-highlight-card.tone-gold::before {
+  background: linear-gradient(90deg, #d97706, #fbbf24);
+}
+
+.loan-highlight-card.tone-teal::before {
+  background: linear-gradient(90deg, #0284c7, #14b8a6);
+}
+
+.loan-highlight-icon {
+  width: 46px;
+  height: 46px;
+  border-radius: 13px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.tone-emerald .loan-highlight-icon {
+  background: #e3f7ea;
+  color: #15803d;
+}
+
+.tone-gold .loan-highlight-icon {
+  background: #fef3c7;
+  color: #b45309;
+}
+
+.tone-teal .loan-highlight-icon {
+  background: #e0f2fe;
+  color: #0369a1;
+}
+
+.loan-highlight-card strong {
+  display: block;
+  font-size: 26px;
+  font-weight: 800;
+  color: #133927;
+  line-height: 1.1;
+}
+
+.loan-highlight-card h3 {
+  margin: 5px 0 4px;
+  font-size: 14px;
+  color: #1e4b34;
+}
+
+.loan-highlight-card p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.55;
+  color: #5b7163;
+}
+
+.loan-programs-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+  margin-bottom: 22px;
+}
+
+.loan-program-card {
+  background: #ffffff;
+  border: 1px solid #dde6ee;
+  border-radius: 20px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  box-shadow: 0 14px 36px rgba(22, 57, 41, 0.06);
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
+}
+
+.loan-program-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 22px 48px rgba(22, 57, 41, 0.11);
+}
+
+.loan-authority-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  align-self: flex-start;
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  background: #e6f2ff;
+  color: #1d4ed8;
+}
+
+.accent-emerald .loan-authority-pill {
+  background: #e4f5ea;
+  color: #166534;
+}
+
+.loan-program-card h3 {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.35;
+  color: #143927;
+}
+
+.loan-program-desc {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.7;
+  color: #576d5f;
+}
+
+.loan-facts-list {
+  display: grid;
+  gap: 8px;
+  padding: 13px 14px;
+  border-radius: 13px;
+  background: #f6faf6;
+  border: 1px solid #e1ece1;
+}
+
+.loan-fact-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 12px;
+}
+
+.loan-fact-row span {
+  color: #5b7163;
+}
+
+.loan-fact-row strong {
+  color: #16442c;
+}
+
+.loan-card-links {
+  margin-top: auto;
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.loan-card-links .button {
+  flex: 1;
+  min-width: 170px;
+}
+
+.loan-bottom-grid {
+  display: grid;
+  grid-template-columns: 0.95fr 1.05fr;
+  gap: 20px;
+  align-items: start;
+}
+
+.loan-estimator-sub {
+  margin: -6px 0 16px;
+  font-size: 12px;
+  line-height: 1.6;
+  color: #5c7164;
+}
+
+.loan-estimator-inputs {
+  display: grid;
+  gap: 12px;
+}
+
+.loan-estimator-inputs label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #415a4a;
+}
+
+.loan-estimator-inputs input,
+.loan-estimator-inputs select {
+  width: 100%;
+  padding: 11px 12px;
+  border: 1px solid #d5e2d7;
+  border-radius: 9px;
+  background: #fbfcfa;
+  color: #193b2a;
+  font-size: 13px;
+}
+
+.collateral-status-pill {
+  margin-top: 14px;
+  padding: 10px 13px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.collateral-status-pill.free {
+  background: #e7f6ec;
+  border: 1px solid #a7dfba;
+  color: #166534;
+}
+
+.collateral-status-pill.secured {
+  background: #fff7e6;
+  border: 1px solid #f0d394;
+  color: #8b5a0c;
+}
+
+.loan-info-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.loan-info-tab {
+  border: 1px solid #d5e2d7;
+  background: #f8fbf6;
+  color: #355a45;
+  padding: 8px 13px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.loan-info-tab.active {
+  background: linear-gradient(135deg, #1d4ed8, #0f766e);
+  border-color: transparent;
+  color: #ffffff;
+  box-shadow: 0 8px 18px rgba(29, 78, 216, 0.22);
+}
+
+.loan-checklist {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.loan-checklist li {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #f7faf4;
+  border: 1px solid #e2ece1;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #234934;
+}
+
+.loan-checklist li svg {
+  color: #1d633c;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.loan-portals-list {
+  display: grid;
+  gap: 10px;
+}
+
+.loan-portal-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #f7faf6;
+  border: 1px solid #dce7dc;
+  color: #17432c;
+  transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+}
+
+.loan-portal-link:hover {
+  transform: translateX(3px);
+  border-color: #60a5fa;
+  background: #eff6ff;
+}
+
+.loan-portal-link div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: flex-start;
+}
+
+.loan-portal-link strong {
+  font-size: 13px;
+}
+
+.loan-disclaimer {
+  margin: 14px 0 0;
+  font-size: 11px;
+  line-height: 1.6;
+  color: #697d70;
+}
+
+/* ==========================================================================
+   Colorful & Animated Admin Login + Admin Command Dashboard
+   ========================================================================== */
+.admin-page {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 18% 20%, rgba(245, 184, 65, 0.2), transparent 42%),
+    radial-gradient(circle at 82% 78%, rgba(16, 185, 129, 0.18), transparent 45%),
+    linear-gradient(135deg, #f3f9ef 0%, #eaf4f1 55%, #eef4fb 100%);
+}
+
+.admin-card {
+  position: relative;
+  overflow: hidden;
+  animation: heroScaleIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+  box-shadow: 0 24px 64px rgba(20, 62, 42, 0.12);
+}
+
+.admin-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 5px;
+  background: linear-gradient(90deg, #16a34a, #f59e0b, #0d9488, #2563eb);
+}
+
+.admin-logo {
+  background: linear-gradient(135deg, #1c613b, #0d9488);
+  color: #ffffff;
+  box-shadow: 0 10px 24px rgba(28, 97, 59, 0.26);
+}
+
+.admin-hero-banner {
+  position: relative;
+  overflow: hidden;
+  padding: 26px 28px;
+  border-radius: 22px;
+  background: linear-gradient(130deg, #123e28 0%, #195b3c 55%, #0f685c 100%);
+  color: #ffffff;
+  box-shadow: 0 20px 50px rgba(17, 58, 38, 0.22);
+  border: 1px solid rgba(213, 171, 76, 0.35);
+  gap: 18px;
+  flex-wrap: wrap;
+}
+
+.admin-hero-banner::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 88% 20%, rgba(244, 193, 80, 0.24), transparent 46%);
+  pointer-events: none;
+}
+
+.admin-hero-brand {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  position: relative;
+  z-index: 1;
+}
+
+.admin-hero-badge {
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #f3c65f, #d5952a);
+  color: #103220;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  box-shadow: 0 10px 26px rgba(243, 198, 95, 0.35);
+}
+
+.admin-hero-banner .back-link {
+  color: #cde8d5;
+  margin-bottom: 6px;
+}
+
+.admin-hero-banner .admin-kicker {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(243, 198, 95, 0.4);
+  color: #fce29c;
+}
+
+.admin-hero-banner h1 {
+  color: #ffffff;
+  margin: 6px 0 0;
+}
+
+.admin-hero-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  position: relative;
+  z-index: 1;
+}
+
+.admin-user-pill {
+  padding: 8px 13px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #eef9f1;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.admin-signout-btn {
+  background: rgba(255, 255, 255, 0.94) !important;
+  color: #123e28 !important;
+}
+
+/* Vibrant Admin Nav Tabs */
+.admin-tab.tone-emerald.active {
+  background: linear-gradient(135deg, #168043, #15803d);
+  border-color: transparent;
+}
+
+.admin-tab.tone-amber.active {
+  background: linear-gradient(135deg, #d97706, #b45309);
+  border-color: transparent;
+}
+
+.admin-tab.tone-indigo.active {
+  background: linear-gradient(135deg, #2563eb, #1d4ed8);
+  border-color: transparent;
+}
+
+.admin-tab.tone-teal.active {
+  background: linear-gradient(135deg, #0d9488, #0f766e);
+  border-color: transparent;
+}
+
+.admin-tab.tone-gold.active {
+  background: linear-gradient(135deg, #ca8a04, #a16207);
+  border-color: transparent;
+}
+
+.admin-tab.tone-rose.active {
+  background: linear-gradient(135deg, #e11d48, #be123c);
+  border-color: transparent;
+}
+
+/* Colorful KPI Stat Cards */
+.stat-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 16px;
+}
+
+.stat-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+}
+
+.stat-tone-emerald {
+  background: linear-gradient(155deg, #ffffff 0%, #effaf2 100%);
+  border-color: #bfe4ca;
+}
+
+.stat-tone-emerald::before {
+  background: linear-gradient(90deg, #16a34a, #34d399);
+}
+
+.stat-tone-gold {
+  background: linear-gradient(155deg, #ffffff 0%, #fff9eb 100%);
+  border-color: #f0dba0;
+}
+
+.stat-tone-gold::before {
+  background: linear-gradient(90deg, #f59e0b, #fbbf24);
+}
+
+.stat-tone-gold strong {
+  color: #b45309;
+}
+
+.stat-tone-teal {
+  background: linear-gradient(155deg, #ffffff 0%, #effbfa 100%);
+  border-color: #b4e6df;
+}
+
+.stat-tone-teal::before {
+  background: linear-gradient(90deg, #0d9488, #2dd4bf);
+}
+
+.stat-tone-teal strong {
+  color: #0f766e;
+}
+
+.admin-price-editor {
+  margin: 18px 0 20px;
+  padding: 20px;
+  border-radius: 16px;
+  background: linear-gradient(150deg, #fffdf5 0%, #f2faf3 100%);
+  border: 1px solid #d5e5d2;
+  display: grid;
+  gap: 14px;
+  animation: fadePanel 0.25s ease;
+}
+
+.admin-price-editor label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #3f5849;
+}
+
+.admin-price-editor input {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #d4e2d5;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #163929;
+  font-size: 13px;
+}
+
+.table-card th {
+  background: linear-gradient(180deg, #f3f9f2 0%, #eaf4ea 100%);
+  color: #24573b;
+}
+
+.table-card tbody tr {
+  transition: background 0.15s ease;
+}
+
+.table-card tbody tr:hover {
+  background: #f8fcf7;
+}
+
+/* Responsive Additions */
+@media (max-width: 960px) {
+  .prices-grid,
+  .loan-highlights-grid,
+  .loan-programs-grid,
+  .loan-bottom-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 680px) {
+  .admin-hero-banner {
+    padding: 20px 18px;
+  }
+
+  .admin-hero-brand {
+    align-items: flex-start;
+  }
+}
+
+/* Dark Theme Overrides for Prices, Crop Loan & Vibrant Admin UI */
+[data-theme='dark'] .eyebrow {
+  background: linear-gradient(135deg, #163825, #2f2612);
+  border-color: #4b4722;
+  color: #9be8b5;
+}
+
+[data-theme='dark'] .prices-section {
+  background:
+    radial-gradient(circle at 12% 15%, rgba(245, 184, 65, 0.08), transparent 42%),
+    linear-gradient(180deg, #0b1811 0%, #0e2016 100%);
+  border-color: #1d3828;
+}
+
+[data-theme='dark'] .prices-banner-item,
+[data-theme='dark'] .view-switch,
+[data-theme='dark'] .price-district-card,
+[data-theme='dark'] .official-sources-bar,
+[data-theme='dark'] .loan-highlight-card,
+[data-theme='dark'] .loan-program-card {
+  background: #112319;
+  border-color: #244432;
+  color: #dceee0;
+}
+
+[data-theme='dark'] .prices-banner-item.frp-pill {
+  background: linear-gradient(135deg, #272110, #13281b);
+  border-color: #4e421d;
+  color: #f4cf7a;
+}
+
+[data-theme='dark'] .price-district-title,
+[data-theme='dark'] .crop-price-value strong,
+[data-theme='dark'] .loan-highlight-card strong,
+[data-theme='dark'] .loan-program-card h3,
+[data-theme='dark'] .loan-fact-row strong {
+  color: #eef7ef;
+}
+
+[data-theme='dark'] .price-date-badge,
+[data-theme='dark'] .official-sources-bar a {
+  background: #193a27;
+  color: #8fe3ad;
+}
+
+[data-theme='dark'] .crop-price-box.crop-turmeric {
+  background: linear-gradient(135deg, #29200e, #20190c);
+  border-color: #5a4217;
+}
+
+[data-theme='dark'] .crop-price-box.crop-sugarcane {
+  background: linear-gradient(135deg, #0f2b27, #0d221f);
+  border-color: #1f5c52;
+}
+
+[data-theme='dark'] .crop-price-box.crop-banana {
+  background: linear-gradient(135deg, #1d2b10, #17220d);
+  border-color: #3d5b1f;
+}
+
+[data-theme='dark'] .crop-price-head small,
+[data-theme='dark'] .crop-price-value span,
+[data-theme='dark'] .crop-kg-hint,
+[data-theme='dark'] .prices-count-row,
+[data-theme='dark'] .loan-highlight-card p,
+[data-theme='dark'] .loan-program-desc,
+[data-theme='dark'] .loan-fact-row span,
+[data-theme='dark'] .loan-estimator-sub,
+[data-theme='dark'] .loan-disclaimer {
+  color: #a6bfb0;
+}
+
+[data-theme='dark'] .crop-loan-section {
+  background:
+    radial-gradient(circle at 86% 18%, rgba(37, 99, 235, 0.08), transparent 44%),
+    linear-gradient(180deg, #0d1c14 0%, #0b1819 100%);
+  border-bottom-color: #1c352c;
+}
+
+[data-theme='dark'] .loan-highlight-card h3 {
+  color: #9be8b5;
+}
+
+[data-theme='dark'] .tone-emerald .loan-highlight-icon {
+  background: #173a25;
+  color: #7ee3a5;
+}
+
+[data-theme='dark'] .tone-gold .loan-highlight-icon {
+  background: #332710;
+  color: #f6cb64;
+}
+
+[data-theme='dark'] .tone-teal .loan-highlight-icon {
+  background: #133242;
+  color: #67d4f6;
+}
+
+[data-theme='dark'] .loan-facts-list,
+[data-theme='dark'] .loan-checklist li,
+[data-theme='dark'] .loan-portal-link {
+  background: #152b1e;
+  border-color: #264835;
+  color: #dceee0;
+}
+
+[data-theme='dark'] .loan-portal-link:hover {
+  background: #193447;
+  border-color: #3b82f6;
+}
+
+[data-theme='dark'] .loan-info-tab {
+  background: #142a1e;
+  border-color: #274836;
+  color: #d0e5d7;
+}
+
+[data-theme='dark'] .loan-estimator-inputs label {
+  color: #c5ddce;
+}
+
+[data-theme='dark'] .loan-estimator-inputs input,
+[data-theme='dark'] .loan-estimator-inputs select {
+  background: #0d1d14;
+  border-color: #294c38;
+  color: #ecf6ee;
+}
+
+[data-theme='dark'] .collateral-status-pill.free {
+  background: #143322;
+  border-color: #2a6a46;
+  color: #8fe3ad;
+}
+
+[data-theme='dark'] .collateral-status-pill.secured {
+  background: #2f230f;
+  border-color: #5c451c;
+  color: #f4cf7a;
+}
+
+[data-theme='dark'] .admin-page {
+  background:
+    radial-gradient(circle at 18% 20%, rgba(226, 179, 77, 0.12), transparent 44%),
+    radial-gradient(circle at 82% 78%, rgba(16, 185, 129, 0.12), transparent 46%),
+    linear-gradient(135deg, #09140e 0%, #0d1f18 55%, #0c1824 100%);
+}
+
+[data-theme='dark'] .stat-tone-emerald {
+  background: linear-gradient(155deg, #112319 0%, #143020 100%);
+  border-color: #25553a;
+}
+
+[data-theme='dark'] .stat-tone-gold {
+  background: linear-gradient(155deg, #112319 0%, #241d10 100%);
+  border-color: #4b3b19;
+}
+
+[data-theme='dark'] .stat-tone-gold strong {
+  color: #f5c962;
+}
+
+[data-theme='dark'] .stat-tone-teal {
+  background: linear-gradient(155deg, #112319 0%, #102b28 100%);
+  border-color: #1f544d;
+}
+
+[data-theme='dark'] .stat-tone-teal strong {
+  color: #5eead4;
+}
+
+[data-theme='dark'] .admin-price-editor {
+  background: #152b1e;
+  border-color: #2a4c39;
+}
+
+[data-theme='dark'] .admin-price-editor label {
+  color: #c5ddce;
+}
+
+[data-theme='dark'] .admin-price-editor input {
+  background: #0d1d14;
+  border-color: #294c38;
+  color: #ecf6ee;
+}
+
+[data-theme='dark'] .table-card th {
+  background: linear-gradient(180deg, #162e20 0%, #12261b 100%);
+  color: #a4c9b2;
+}
+
+[data-theme='dark'] .table-card tbody tr:hover {
+  background: #162e20;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-orb {
+    animation: none !important;
+  }
+}
+
+
+/* ==========================================================================
+   Verified Live Agriculture Information System (Light & Dark)
+   ========================================================================== */
+.verified-hub-section {
+  background:
+    radial-gradient(circle at 88% 12%, rgba(2, 132, 199, 0.1), transparent 40%),
+    radial-gradient(circle at 14% 86%, rgba(22, 163, 74, 0.1), transparent 44%),
+    linear-gradient(180deg, #f6fbff 0%, #f3faf3 100%);
+  border-top: 1px solid #dfece4;
+  border-bottom: 1px solid #dfece4;
+}
+
+.verified-weather-bar {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+
+.verified-district-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+  min-width: 240px;
+  max-width: 420px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #2f5440;
+}
+
+.verified-district-picker select {
+  padding: 11px 13px;
+  border: 1px solid #cfe0d4;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #163b29;
+  font-size: 13px;
+}
+
+.verified-weather-card,
+.verified-unavailable-card {
+  background: #ffffff;
+  border: 1px solid #dbe6df;
+  border-radius: 20px;
+  padding: 24px;
+  box-shadow: 0 16px 40px rgba(20, 56, 42, 0.07);
+  display: grid;
+  gap: 16px;
+}
+
+.weather-main-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.weather-main-head h3 {
+  margin: 8px 0 4px;
+  font-size: 22px;
+  color: #143927;
+}
+
+.weather-main-head p {
+  margin: 0;
+  font-size: 13px;
+  color: #546e5d;
+}
+
+.weather-temp-hero {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 18px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #e0f2fe, #ecfdf5);
+  color: #0369a1;
+}
+
+.weather-temp-hero strong {
+  font-size: 32px;
+  color: #0f3e2e;
+}
+
+.unavailable-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.unavailable-head h3 {
+  margin: 0 0 6px;
+  font-size: 18px;
+  color: #163928;
+}
+
+.unavailable-head p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.65;
+  color: #576d5f;
+}
+
+.api-req-note {
+  display: block;
+  margin-top: 8px;
+  font-size: 12px;
+  color: #9a5a12;
+  background: #fff8e6;
+  border: 1px solid #ecd598;
+  padding: 8px 11px;
+  border-radius: 9px;
+}
+
+.unavailable-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.sachet-box {
+  margin-top: 16px;
+  padding: 18px 20px;
+  border-radius: 16px;
+  background: #ffffff;
+  border: 1px solid #dbe6df;
+  display: grid;
+  gap: 10px;
+}
+
+.sachet-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  color: #1a4d32;
+}
+
+.sachet-head small {
+  margin-left: auto;
+  color: #657b6d;
+  font-size: 11px;
+}
+
+.sachet-none {
+  margin: 0;
+  font-size: 13px;
+  color: #546d5e;
+}
+
+.sachet-list {
+  display: grid;
+  gap: 10px;
+}
+
+.sachet-alert-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #fff8eb;
+  border: 1px solid #ecd292;
+}
+
+.sachet-alert-item p {
+  margin: 4px 0;
+  font-size: 12px;
+}
+
+.verified-meta-box {
+  margin-top: auto;
+  padding: 11px 13px;
+  border-radius: 12px;
+  background: #f5faf6;
+  border: 1px solid #dde9e0;
+  display: grid;
+  gap: 6px;
+  font-size: 11px;
+  color: #466252;
+}
+
+.verified-meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.verified-meta-row > span:first-child {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.verified-meta-dates {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  color: #5e7768;
+}
+
+.verified-meta-dates span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.verified-source-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-weight: 700;
+  color: #155e3b;
+  word-break: break-all;
+}
+
+.verified-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.verified-status-pill.current {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.verified-status-pill.outdated {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.verified-status-pill.unavailable {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+[data-theme='dark'] .verified-hub-section {
+  background: linear-gradient(180deg, #0b1815 0%, #0d1d14 100%);
+  border-color: #1c352a;
+}
+
+[data-theme='dark'] .verified-weather-card,
+[data-theme='dark'] .verified-unavailable-card,
+[data-theme='dark'] .sachet-box {
+  background: #112319;
+  border-color: #244432;
+}
+
+[data-theme='dark'] .verified-district-picker {
+  color: #c5ddce;
+}
+
+[data-theme='dark'] .verified-district-picker select {
+  background: #0d1d14;
+  border-color: #294c38;
+  color: #ecf6ee;
+}
+
+[data-theme='dark'] .weather-main-head h3,
+[data-theme='dark'] .unavailable-head h3,
+[data-theme='dark'] .sachet-head {
+  color: #eef7ef;
+}
+
+[data-theme='dark'] .weather-main-head p,
+[data-theme='dark'] .unavailable-head p,
+[data-theme='dark'] .sachet-none,
+[data-theme='dark'] .sachet-head small,
+[data-theme='dark'] .verified-meta-dates {
+  color: #a6bfb0;
+}
+
+[data-theme='dark'] .verified-meta-box {
+  background: #162e20;
+  border-color: #274836;
+  color: #cce3d4;
+}
+
+[data-theme='dark'] .verified-source-link {
+  color: #7ee3a5;
+}
+
+[data-theme='dark'] .api-req-note {
+  background: #2f230f;
+  border-color: #5c451c;
+  color: #f4cf7a;
+}
+
+[data-theme='dark'] .sachet-alert-item {
+  background: #2e220e;
+  border-color: #5c451c;
+  color: #f6dc9b;
+}

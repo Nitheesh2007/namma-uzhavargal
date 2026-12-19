@@ -1,37 +1,35 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, Route, Routes, useLocation } from 'react-router-dom';
+import { MotionConfig } from 'framer-motion';
 import {
   ArrowRight,
   ArrowUp,
   Award,
   CheckCircle2,
   Download,
-  HeartHandshake,
   Instagram,
-  Languages,
-  Leaf,
   Mail,
-  Menu,
-  Moon,
   Phone,
   Search,
   ShieldCheck,
-  Sprout,
-  Sun,
-  Trash2,
-  UserCheck,
   UserPlus,
-  Users,
-  X,
 } from 'lucide-react';
-import AdminEmailSender from './components/AdminEmailSender';
-import AdminLaunchDetails from './components/AdminLaunchDetails';
-import AdminModules from './components/AdminModules';
+import AboutSection from './components/AboutSection';
+import AdminDashboard from './components/AdminDashboard';
 import AgricultureModules from './components/AgricultureModules';
 import CommunitySections from './components/CommunitySections';
+import ContactSection from './components/ContactSection';
+import CropCalendarSection from './components/CropCalendarSection';
+import CropLoanSection from './components/CropLoanSection';
 import DistrictSelect from './components/DistrictSelect';
+import FarmerServicesSection from './components/FarmerServicesSection';
+import HeroSection from './components/HeroSection';
 import LaunchDetailsSection from './components/LaunchDetailsSection';
+import MarketPricesSection from './components/MarketPricesSection';
+import Navbar from './components/Navbar';
+import PestAlertsSection from './components/PestAlertsSection';
 import PlaceSelect from './components/PlaceSelect';
+import VerifiedInfoDashboard from './components/VerifiedInfoDashboard';
 import { isSupabaseConfigured, supabase } from './lib/supabase';
 import { generateRegistrationPoster } from './utils/poster';
 
@@ -47,32 +45,6 @@ const EMAIL_REGEX = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/;
 
 const copy = {
   en: {
-    navHome: 'Home',
-    navAbout: 'About',
-    navUpdates: 'Updates',
-    navSchemes: 'Schemes',
-    navEvents: 'Events',
-    navModules: 'Agri Hub',
-    navJoin: 'Join Us',
-    navContact: 'Contact',
-    heroTag: 'Together for Farmers • Unity • Rights • Progress',
-    heroTitle: 'Together, let’s strengthen the hands that feed us.',
-    heroText:
-      'A community movement built to support farmers, share useful agricultural knowledge, and unite people for a stronger farming future.',
-    join: 'Join the community',
-    learn: 'Our purpose',
-    statMembers: 'Total Registrations',
-    aboutKicker: 'WHO WE ARE',
-    aboutTitle: 'Our purpose',
-    aboutText:
-      'நம்ம உழவர்கள் brings farmers, supporters, and well-wishers together to encourage agriculture, exchange ideas, and create meaningful opportunities.',
-    valuesTitle: 'What brings us together',
-    v1: 'Support farmers',
-    v1Desc: 'Standing beside farming families with community solidarity and practical guidance.',
-    v2: 'Share knowledge',
-    v2Desc: 'Exchanging sustainable practices, crop updates, and helpful resources.',
-    v3: 'Build connections',
-    v3Desc: 'Uniting supporters across every district of Tamil Nadu under one movement.',
     joinKicker: 'JOIN OUR COMMUNITY',
     formTitle: 'Become a part of நம்ம உழவர்கள்',
     formText: 'Register your details to stay connected with our community and download your official supporter poster.',
@@ -117,48 +89,9 @@ const copy = {
     invalidEmail: 'Please enter a valid email address or leave the email field empty.',
     required: 'Please complete all required fields correctly.',
     config: 'Website setup is not complete yet. Please connect the Supabase database first.',
-    contactKicker: 'CONNECT WITH US',
-    contactTitle: 'Community Coordinator & Updates',
-    contactText:
-      'Have questions, ideas, or want to collaborate on farmer welfare initiatives? Reach out directly to our coordinator or follow us on Instagram.',
-    coordinatorRole: 'Admin & Community Coordinator',
-    callLabel: 'Call / WhatsApp',
-    instaLabel: 'Official Instagram',
-    followInsta: 'Follow @namma_uzhavargal',
     footer: 'Together for farmers. Together for agriculture.',
-    admin: 'Admin',
-    themeLight: 'Light',
-    themeDark: 'Dark',
-    themeToLight: 'Switch to light theme',
-    themeToDark: 'Switch to dark theme',
   },
   ta: {
-    navHome: 'முகப்பு',
-    navAbout: 'எங்களைப் பற்றி',
-    navUpdates: 'தகவல்கள்',
-    navSchemes: 'திட்டங்கள்',
-    navEvents: 'நிகழ்வுகள்',
-    navModules: 'வேளாண் மையம்',
-    navJoin: 'இணையுங்கள்',
-    navContact: 'தொடர்பு',
-    heroTag: 'ஒற்றுமை • உரிமை • முன்னேற்றம்',
-    heroTitle: 'உழவர்களை உயர்த்த ஒன்றிணைவோம்.',
-    heroText:
-      'விவசாயிகளுக்கு ஆதரவளிக்கவும், பயனுள்ள தகவல்களைப் பகிரவும், விவசாயத்தின் எதிர்காலத்திற்காக மக்களை ஒன்றிணைக்கவும் உருவாக்கப்பட்ட ஒரு சமூக இயக்கம்.',
-    join: 'எங்களுடன் இணையுங்கள்',
-    learn: 'மேலும் அறிக',
-    statMembers: 'மொத்த பதிவுகள்',
-    aboutKicker: 'எங்கள் அடையாளம்',
-    aboutTitle: 'எங்கள் நோக்கம்',
-    aboutText:
-      'நம்ம உழவர்கள் என்பது விவசாயிகள், ஆதரவாளர்கள் மற்றும் நலன் விரும்பிகளை ஒன்றிணைத்து விவசாயத்தை ஊக்குவிக்கவும், கருத்துகளைப் பகிரவும், பயனுள்ள வாய்ப்புகளை உருவாக்கவும் செயல்படும் ஒரு முயற்சி.',
-    valuesTitle: 'நம்மை ஒன்றிணைப்பவை',
-    v1: 'உழவர்களுக்கு ஆதரவு',
-    v1Desc: 'விவசாயக் குடும்பங்களுக்கு சமூக ஒற்றுமையுடன் துணை நிற்றல்.',
-    v2: 'அறிவைப் பகிர்தல்',
-    v2Desc: 'பயனுள்ள வேளாண் தகவல்கள் மற்றும் அனுபவங்களைப் பரிமாறுதல்.',
-    v3: 'ஒற்றுமையை வளர்த்தல்',
-    v3Desc: 'தமிழ்நாட்டின் அனைத்து மாவட்டங்களிலும் உழவர் ஆதரவாளர்களை இணைத்தல்.',
     joinKicker: 'சமூகத்தில் இணையுங்கள்',
     formTitle: 'நம்ம உழவர்களுடன் இணையுங்கள்',
     formText: 'உங்கள் விவரங்களைப் பதிவு செய்து அதிகாரப்பூர்வ பதிவு போஸ்டரைப் பதிவிறக்கம் செய்யுங்கள்.',
@@ -203,20 +136,7 @@ const copy = {
     invalidEmail: 'சரியான மின்னஞ்சல் முகவரியை உள்ளிடவும் அல்லது காலியாக விடவும்.',
     required: 'அனைத்து தேவையான விவரங்களையும் சரியாக நிரப்பவும்.',
     config: 'இணையதள அமைப்பு இன்னும் முடிக்கப்படவில்லை. முதலில் Supabase தரவுத்தளத்தை இணைக்கவும்.',
-    contactKicker: 'தொடர்பு கொள்ள',
-    contactTitle: 'நிர்வாகி மற்றும் சமூகத் தொடர்பு',
-    contactText:
-      'சந்தேகங்கள், ஆலோசனைகள் அல்லது விவசாய நலன் சார்ந்த முயற்சிகளில் இணைய எங்கள் ஒருங்கிணைப்பாளரைத் தொடர்பு கொள்ளவும்.',
-    coordinatorRole: 'நிர்வாகி & சமூக ஒருங்கிணைப்பாளர்',
-    callLabel: 'தொலைபேசி / வாட்ஸ்அப்',
-    instaLabel: 'அதிகாரப்பூர்வ இன்ஸ்டாகிராம்',
-    followInsta: 'பின்தொடரவும் @namma_uzhavargal',
     footer: 'உழவர்களுக்காக ஒன்றிணைவோம். விவசாயத்திற்காக ஒன்றிணைவோம்.',
-    admin: 'நிர்வாகம்',
-    themeLight: 'பகல்',
-    themeDark: 'இரவு',
-    themeToLight: 'வெளிச்ச தீமிற்கு மாறவும்',
-    themeToDark: 'இருண்ட தீமிற்கு மாறவும்',
   },
 };
 
@@ -235,259 +155,28 @@ function ScrollToHash() {
   return null;
 }
 
-function Header({ lang, setLang, theme, setTheme }) {
-  const [open, setOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
-  const [scrollPct, setScrollPct] = useState(0);
-  const { pathname } = useLocation();
-  const t = copy[lang];
-
-  useEffect(() => {
-    function onScroll() {
-      const y = window.scrollY || 0;
-      setScrolled(y > 20);
-      const docHeight =
-        document.documentElement.scrollHeight - document.documentElement.clientHeight;
-      setScrollPct(docHeight > 0 ? Math.min(100, Math.round((y / docHeight) * 100)) : 0);
-    }
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, [pathname]);
-
-  function goToSection(e, id) {
-    setOpen(false);
-    if (pathname === '/') {
-      e.preventDefault();
-      const el = document.getElementById(id);
-      if (el) el.scrollIntoView({ behavior: 'smooth' });
-      if (window.location.hash !== `#${id}`) {
-        window.history.replaceState(null, '', `/#${id}`);
-      }
-    }
-  }
-
-  return (
-    <header className={scrolled ? 'header header-scrolled' : 'header'}>
-      <div className="scroll-progress-bar" style={{ width: `${scrollPct}%` }} aria-hidden="true" />
-      <Link to="/" className="brand" onClick={() => setOpen(false)}>
-        <span className="brand-mark">
-          <img src="/logo.jpg" alt="நம்ம உழவர்கள்" className="brand-logo" />
-        </span>
-        <span>
-          <b>நம்ம உழவர்கள்</b>
-          <small>NAMMA UZHAVARGAL</small>
-        </span>
-      </Link>
-      <button
-        type="button"
-        className="menu-toggle"
-        onClick={() => setOpen(!open)}
-        aria-label="Toggle menu"
-      >
-        {open ? <X /> : <Menu />}
-      </button>
-      <nav className={open ? 'nav nav-open' : 'nav'}>
-        <Link to="/#home" onClick={(e) => goToSection(e, 'home')}>
-          {t.navHome}
-        </Link>
-        <Link to="/#about" onClick={(e) => goToSection(e, 'about')}>
-          {t.navAbout}
-        </Link>
-        <Link to="/#updates" onClick={(e) => goToSection(e, 'updates')}>
-          {t.navUpdates}
-        </Link>
-        <Link to="/#schemes" onClick={(e) => goToSection(e, 'schemes')}>
-          {t.navSchemes}
-        </Link>
-        <Link to="/#events" onClick={(e) => goToSection(e, 'events')}>
-          {t.navEvents}
-        </Link>
-        <Link to="/#modules" onClick={(e) => goToSection(e, 'modules')}>
-          {t.navModules}
-        </Link>
-        <Link to="/#contact" onClick={(e) => goToSection(e, 'contact')}>
-          {t.navContact}
-        </Link>
-        <Link to="/#join" className="nav-join" onClick={(e) => goToSection(e, 'join')}>
-          {t.navJoin}
-        </Link>
-        <button
-          type="button"
-          className="language"
-          onClick={() => setLang(lang === 'en' ? 'ta' : 'en')}
-        >
-          <Languages size={16} />
-          {lang === 'en' ? 'தமிழ்' : 'English'}
-        </button>
-        <button
-          type="button"
-          className="theme-toggle"
-          onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
-          aria-label={theme === 'dark' ? t.themeToLight : t.themeToDark}
-          title={theme === 'dark' ? t.themeToLight : t.themeToDark}
-        >
-          {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
-          <span>{theme === 'dark' ? t.themeLight : t.themeDark}</span>
-        </button>
-        <Link className="admin-link" to="/admin" onClick={() => setOpen(false)}>
-          {t.admin}
-        </Link>
-      </nav>
-    </header>
-  );
-}
-
 function Home({ lang, registrationCount, onRegistrationSuccess }) {
-  const t = copy[lang];
-  const displayCount =
-    registrationCount === null ? '—' : registrationCount.toLocaleString('en-IN');
   const [showBackTop, setShowBackTop] = useState(false);
 
   useEffect(() => {
-    function onScrollTopCheck() {
-      setShowBackTop((window.scrollY || 0) > 520);
+    function handleScroll() {
+      setShowBackTop(window.scrollY > 520);
     }
-    onScrollTopCheck();
-    window.addEventListener('scroll', onScrollTopCheck, { passive: true });
-    return () => window.removeEventListener('scroll', onScrollTopCheck);
-  }, []);
-
-  useEffect(() => {
-    const selector =
-      '.value-card, .community-card, .registration-counter-card, .form-card, .coordinator-card, .launch-card, .module-empty-card';
-    const seen = new WeakSet();
-
-    const observer =
-      typeof IntersectionObserver !== 'undefined'
-        ? new IntersectionObserver(
-            (entries) => {
-              entries.forEach((entry) => {
-                if (entry.isIntersecting) {
-                  entry.target.classList.remove('reveal-pending');
-                  entry.target.classList.add('reveal-visible');
-                  observer.unobserve(entry.target);
-                }
-              });
-            },
-            { threshold: 0.08, rootMargin: '0px 0px -36px 0px' }
-          )
-        : null;
-
-    function scanTargets() {
-      document.querySelectorAll(selector).forEach((el, index) => {
-        if (seen.has(el)) return;
-        seen.add(el);
-        const rect = el.getBoundingClientRect();
-        if (!observer || rect.top <= window.innerHeight * 0.96) {
-          el.classList.add('reveal-visible');
-          return;
-        }
-        el.style.setProperty('--reveal-delay', `${Math.min((index % 3) * 70, 210)}ms`);
-        el.classList.add('reveal-pending');
-        observer.observe(el);
-      });
-    }
-
-    scanTargets();
-    const mutationObserver =
-      typeof MutationObserver !== 'undefined'
-        ? new MutationObserver(() => scanTargets())
-        : null;
-    if (mutationObserver) {
-      mutationObserver.observe(document.body, { childList: true, subtree: true });
-    }
-
-    return () => {
-      if (observer) observer.disconnect();
-      if (mutationObserver) mutationObserver.disconnect();
-    };
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
   return (
-    <>
-      <section className="hero" id="home">
-        <div className="hero-content">
-          <span className="eyebrow">
-            <Leaf size={15} />
-            {t.heroTag}
-          </span>
-          <h1>{t.heroTitle}</h1>
-          <p>{t.heroText}</p>
-          <div className="hero-actions">
-            <a className="button primary" href="#join">
-              {t.join}
-              <ArrowRight size={18} />
-            </a>
-            <a className="button secondary" href="#about">
-              {t.learn}
-            </a>
-          </div>
-          <div className="hero-stats" aria-label="Total registrations">
-            <span className="hero-stat-icon" aria-hidden="true">
-              <Users size={20} />
-            </span>
-            <div className="hero-stat-item">
-              <strong>{displayCount}</strong>
-              <span>{t.statMembers}</span>
-            </div>
-          </div>
-        </div>
-
-        <div className="hero-showcase">
-          <div className="emblem-card">
-            <div className="emblem-ring">
-              <img
-                src="/logo.jpg"
-                alt="நம்ம உழவர்கள் அதிகாரப்பூர்வ சின்னம்"
-                className="emblem-image"
-              />
-            </div>
-            <div className="emblem-motto">
-              <Sprout size={18} />
-              <span>விவசாயம் காப்போம்! விவசாயிகளை உயர்த்துவோம்!</span>
-            </div>
-            <div className="emblem-live-pill">
-              <span className="live-dot" aria-hidden="true" />
-              <span>
-                <strong>{displayCount}</strong> {t.liveCountLabel}
-              </span>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section className="about section" id="about">
-        <div className="section-kicker">{t.aboutKicker}</div>
-        <h2>{t.aboutTitle}</h2>
-        <p className="section-intro">{t.aboutText}</p>
-        <div className="value-grid">
-          <article className="value-card">
-            <span>
-              <Users />
-            </span>
-            <h3>{t.v1}</h3>
-            <p>{t.v1Desc}</p>
-          </article>
-          <article className="value-card">
-            <span>
-              <Sprout />
-            </span>
-            <h3>{t.v2}</h3>
-            <p>{t.v2Desc}</p>
-          </article>
-          <article className="value-card">
-            <span>
-              <HeartHandshake />
-            </span>
-            <h3>{t.v3}</h3>
-            <p>{t.v3Desc}</p>
-          </article>
-        </div>
-      </section>
-
+    <main className="nu-public-main">
+      <HeroSection lang={lang} registrationCount={registrationCount} />
+      <AboutSection lang={lang} />
+      <VerifiedInfoDashboard lang={lang} />
+      <MarketPricesSection lang={lang} />
+      <CropLoanSection lang={lang} />
+      <CropCalendarSection lang={lang} />
+      <PestAlertsSection lang={lang} />
+      <FarmerServicesSection lang={lang} />
       <CommunitySections lang={lang} />
-
       <AgricultureModules lang={lang} />
 
       <section className="join-section section" id="join">
@@ -498,53 +187,7 @@ function Home({ lang, registrationCount, onRegistrationSuccess }) {
         />
       </section>
 
-      <section className="contact-section section" id="contact">
-        <div className="contact-container">
-          <div className="contact-intro">
-            <div className="section-kicker">{t.contactKicker}</div>
-            <h2>{t.contactTitle}</h2>
-            <p>{t.contactText}</p>
-          </div>
-          <div className="coordinator-card">
-            <div className="coordinator-head">
-              <img src="/logo.jpg" alt="நம்ம உழவர்கள்" className="coordinator-avatar" />
-              <div>
-                <span className="coordinator-badge">
-                  <UserCheck size={14} />
-                  {t.coordinatorRole}
-                </span>
-                <h3>{lang === 'ta' ? ADMIN_CONTACT.nameTa : ADMIN_CONTACT.name}</h3>
-              </div>
-            </div>
-            <div className="coordinator-links">
-              <a className="contact-item" href={`tel:+91${ADMIN_CONTACT.phone}`}>
-                <span className="contact-icon">
-                  <Phone size={18} />
-                </span>
-                <div>
-                  <small>{t.callLabel}</small>
-                  <strong>+91 {ADMIN_CONTACT.phone}</strong>
-                </div>
-              </a>
-              <a
-                className="contact-item"
-                href={ADMIN_CONTACT.instagramUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <span className="contact-icon insta">
-                  <Instagram size={18} />
-                </span>
-                <div>
-                  <small>{t.instaLabel}</small>
-                  <strong>{ADMIN_CONTACT.instagramHandle}</strong>
-                </div>
-              </a>
-            </div>
-          </div>
-        </div>
-      </section>
-
+      <ContactSection lang={lang} adminContact={ADMIN_CONTACT} />
       <LaunchDetailsSection lang={lang} />
 
       <button
@@ -556,7 +199,7 @@ function Home({ lang, registrationCount, onRegistrationSuccess }) {
       >
         <ArrowUp size={18} />
       </button>
-    </>
+    </main>
   );
 }
 
@@ -1010,500 +653,6 @@ function Registration({ lang, registrationCount, onRegistrationSuccess }) {
   );
 }
 
-function Admin({ lang, onRegistrationDeleted }) {
-  const [activeTab, setActiveTab] = useState('registrations');
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [session, setSession] = useState(null);
-  const [authChecking, setAuthChecking] = useState(isSupabaseConfigured);
-  const [rows, setRows] = useState([]);
-  const [search, setSearch] = useState('');
-  const [district, setDistrict] = useState('all');
-  const [error, setError] = useState('');
-  const [loading, setLoading] = useState(false);
-  const [confirmDeleteId, setConfirmDeleteId] = useState(null);
-  const [deletingId, setDeletingId] = useState(null);
-
-  async function loadRows() {
-    if (!supabase) return;
-    setError('');
-    try {
-      const { data, error } = await supabase
-        .from('farmer_registrations')
-        .select('*')
-        .order('created_at', { ascending: false });
-      if (error) {
-        setError(error.message);
-        return;
-      }
-      setRows(data || []);
-    } catch (err) {
-      setError(err?.message || 'Failed to load registrations.');
-    }
-  }
-
-  useEffect(() => {
-    if (!isSupabaseConfigured) {
-      setAuthChecking(false);
-      return;
-    }
-    let mounted = true;
-
-    async function initAdminSession() {
-      try {
-        const { data: sessionData } = await supabase.auth.getSession();
-        if (!mounted) return;
-        if (!sessionData?.session) {
-          setSession(null);
-          return;
-        }
-
-        const { data: userData, error: userError } = await supabase.auth.getUser();
-        if (!mounted) return;
-        if (userError || !userData?.user) {
-          await supabase.auth.signOut();
-          if (mounted) {
-            setSession(null);
-            setRows([]);
-          }
-          return;
-        }
-
-        let activeSession = sessionData.session;
-        if (
-          userData.user.app_metadata?.role === 'admin' &&
-          activeSession.user?.app_metadata?.role !== 'admin'
-        ) {
-          const { data: refreshed } = await supabase.auth.refreshSession();
-          if (refreshed?.session) {
-            activeSession = refreshed.session;
-          }
-        }
-
-        const mergedSession = { ...activeSession, user: userData.user };
-        setSession(mergedSession);
-        if (userData.user.app_metadata?.role === 'admin') {
-          loadRows();
-        }
-      } finally {
-        if (mounted) setAuthChecking(false);
-      }
-    }
-
-    initAdminSession();
-
-    const {
-      data: { subscription },
-    } = supabase.auth.onAuthStateChange((event, nextSession) => {
-      if (!mounted) return;
-      setSession(nextSession ?? null);
-      if (!nextSession) {
-        setRows([]);
-      } else if (
-        (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED') &&
-        nextSession.user?.app_metadata?.role === 'admin'
-      ) {
-        loadRows();
-      }
-    });
-    return () => {
-      mounted = false;
-      subscription.unsubscribe();
-    };
-  }, []);
-
-  function formatAuthError(rawMsg) {
-    const msg = String(rawMsg || '');
-    if (/failed to fetch|networkerror|load failed/i.test(msg)) {
-      return lang === 'ta'
-        ? 'இணைய இணைப்புப் பிழை: அங்கீகார சேவையகத்தைத் தொடர்பு கொள்ள முடியவில்லை. இணையத்தைச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.'
-        : 'Network error: Unable to reach the authentication server. Please check your connection and try again.';
-    }
-    return msg || 'Sign in failed.';
-  }
-
-  async function signIn(e) {
-    e.preventDefault();
-    if (!isSupabaseConfigured) {
-      setError('Supabase is not configured.');
-      return;
-    }
-    setLoading(true);
-    setError('');
-    try {
-      const { data, error } = await supabase.auth.signInWithPassword({
-        email: email.trim(),
-        password,
-      });
-      setLoading(false);
-      if (error) {
-        setError(formatAuthError(error.message));
-        return;
-      }
-      setSession(data.session);
-      if (data.session?.user?.app_metadata?.role === 'admin') {
-        await loadRows();
-      }
-    } catch (err) {
-      setLoading(false);
-      setError(formatAuthError(err?.message));
-    }
-  }
-
-  async function logout() {
-    if (supabase) {
-      await supabase.auth.signOut();
-    }
-    setSession(null);
-    setRows([]);
-    setPassword('');
-    setError('');
-    setConfirmDeleteId(null);
-  }
-
-  async function deleteRegistration(row) {
-    if (!supabase || !row?.id) return;
-    setDeletingId(row.id);
-    setError('');
-    try {
-      const { data: deletedRows, error } = await supabase
-        .from('farmer_registrations')
-        .delete()
-        .eq('id', row.id)
-        .select('id');
-      if (error) {
-        setError(error.message);
-        setDeletingId(null);
-        return;
-      }
-      if (!deletedRows || deletedRows.length === 0) {
-        setError('Permission denied or registration was already removed.');
-        setDeletingId(null);
-        return;
-      }
-      setRows((prev) => prev.filter((item) => item.id !== row.id));
-      setConfirmDeleteId(null);
-      setDeletingId(null);
-      await loadRows();
-      if (onRegistrationDeleted) {
-        await onRegistrationDeleted();
-      }
-    } catch (err) {
-      setError(err?.message || 'Failed to delete registration.');
-      setDeletingId(null);
-    }
-  }
-
-  const isAdmin = session?.user?.app_metadata?.role === 'admin';
-  const districts = useMemo(() => [...new Set(rows.map((r) => r.district))].sort(), [rows]);
-  const filtered = useMemo(
-    () =>
-      rows.filter(
-        (r) =>
-          (district === 'all' || r.district === district) &&
-          [r.full_name, r.mobile_number, r.email || '', r.district, r.village]
-            .join(' ')
-            .toLowerCase()
-            .includes(search.toLowerCase())
-      ),
-    [rows, district, search]
-  );
-
-  function exportCsv() {
-    const cols = ['full_name', 'mobile_number', 'email', 'district', 'village', 'created_at'];
-    const csv = [
-      cols.join(','),
-      ...filtered.map((r) =>
-        cols.map((k) => `"${String(r[k] ?? '').replaceAll('"', '""')}"`).join(',')
-      ),
-    ].join('\n');
-    const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'namma-uzhavargal-registrations.csv';
-    a.click();
-    URL.revokeObjectURL(url);
-  }
-
-  if (authChecking) {
-    return (
-      <main className="admin-page">
-        <div className="admin-card">
-          <div className="admin-logo">
-            <ShieldCheck size={28} />
-          </div>
-          <div className="section-kicker">NAMMA UZHAVARGAL</div>
-          <h1>{lang === 'ta' ? 'அமர்வு சரிபார்க்கப்படுகிறது...' : 'Verifying session...'}</h1>
-        </div>
-      </main>
-    );
-  }
-
-  if (!session) {
-    return (
-      <main className="admin-page">
-        <div className="admin-card">
-          <Link to="/" className="back-link">
-            ← Back to website
-          </Link>
-          <div className="admin-logo">
-            <ShieldCheck size={28} />
-          </div>
-          <div className="section-kicker">RESTRICTED ACCESS</div>
-          <h1>Admin login</h1>
-          <p>Sign in with your authorized administrator account.</p>
-          <form onSubmit={signIn} className="admin-form">
-            <label>
-              Email address
-              <input
-                type="email"
-                autoComplete="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-              />
-            </label>
-            <label>
-              Password
-              <input
-                type="password"
-                autoComplete="current-password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-              />
-            </label>
-            {error && <div className="form-message error">{error}</div>}
-            <button
-              type="submit"
-              className="button primary submit-button"
-              disabled={loading}
-            >
-              {loading ? 'Signing in...' : 'Sign in'}
-              <ArrowRight size={18} />
-            </button>
-          </form>
-          <small className="privacy-note">
-            Admin accounts must be created in Supabase Auth and assigned the admin role.
-          </small>
-        </div>
-      </main>
-    );
-  }
-
-  if (!isAdmin) {
-    return (
-      <main className="admin-page">
-        <div className="admin-card">
-          <Link to="/" className="back-link">
-            ← Back to website
-          </Link>
-          <div className="admin-logo">
-            <ShieldCheck size={28} />
-          </div>
-          <div className="section-kicker">ACCESS DENIED</div>
-          <h1>Administrator access required</h1>
-          <p>Your account does not have the admin role assigned in Supabase.</p>
-          <button
-            type="button"
-            className="button secondary submit-button"
-            onClick={logout}
-          >
-            Sign out
-          </button>
-        </div>
-      </main>
-    );
-  }
-
-  return (
-    <main className="dashboard">
-      <div className="dashboard-top">
-        <div>
-          <Link to="/" className="back-link">
-            ← Website
-          </Link>
-          <div className="section-kicker">NAMMA UZHAVARGAL</div>
-          <h1>{lang === 'ta' ? 'நிர்வாகப் பலகை' : 'Admin Dashboard'}</h1>
-        </div>
-        <button type="button" className="button secondary" onClick={logout}>
-          {lang === 'ta' ? 'வெளியேறு' : 'Sign out'}
-        </button>
-      </div>
-
-      <div className="admin-nav-tabs" role="tablist" aria-label="Admin sections">
-        {[
-          {
-            id: 'registrations',
-            en: 'Registrations',
-            ta: 'பதிவுகள்',
-          },
-          {
-            id: 'messages',
-            en: 'Send Email',
-            ta: 'மின்னஞ்சல் அனுப்பு',
-          },
-          {
-            id: 'updates',
-            en: 'Agriculture Updates',
-            ta: 'வேளாண்மைத் தகவல்கள்',
-          },
-          {
-            id: 'schemes',
-            en: 'Government Schemes',
-            ta: 'அரசு நலத்திட்டங்கள்',
-          },
-          {
-            id: 'events',
-            en: 'Events Management',
-            ta: 'நிகழ்வுகள் மேலாண்மை',
-          },
-          {
-            id: 'launch',
-            en: 'Website Launch Details',
-            ta: 'இணையதள தொடக்க விவரங்கள்',
-          },
-        ].map((tab) => (
-          <button
-            key={tab.id}
-            type="button"
-            role="tab"
-            aria-selected={activeTab === tab.id}
-            className={`module-tab ${activeTab === tab.id ? 'active' : ''}`}
-            onClick={() => setActiveTab(tab.id)}
-          >
-            {lang === 'ta' ? tab.ta : tab.en}
-          </button>
-        ))}
-      </div>
-
-      {activeTab === 'registrations' ? (
-        <>
-          {error && <div className="form-message error">{error}</div>}
-          <div className="stats-grid">
-        <div className="stat-card">
-          <span>Total registrations</span>
-          <strong>{rows.length}</strong>
-        </div>
-        <div className="stat-card">
-          <span>Today</span>
-          <strong>
-            {
-              rows.filter(
-                (r) => new Date(r.created_at).toDateString() === new Date().toDateString()
-              ).length
-            }
-          </strong>
-        </div>
-        <div className="stat-card">
-          <span>Districts</span>
-          <strong>{districts.length}</strong>
-        </div>
-      </div>
-      <div className="table-card">
-        <div className="table-head">
-          <div>
-            <h2>Registered members</h2>
-            <p>{filtered.length} records shown</p>
-          </div>
-          <button type="button" className="button primary" onClick={exportCsv}>
-            Export CSV
-          </button>
-        </div>
-        <div className="filters">
-          <input
-            placeholder="Search name, mobile, email or location..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-          />
-          <select value={district} onChange={(e) => setDistrict(e.target.value)}>
-            <option value="all">All districts</option>
-            {districts.map((d) => (
-              <option key={d}>{d}</option>
-            ))}
-          </select>
-          <button type="button" className="button secondary" onClick={loadRows}>
-            Refresh
-          </button>
-        </div>
-        <div className="table-scroll">
-          <table>
-            <thead>
-              <tr>
-                <th>#</th>
-                <th>Name</th>
-                <th>Mobile</th>
-                <th>Email</th>
-                <th>District</th>
-                <th>Village / Town</th>
-                <th>Registered</th>
-                <th>Action</th>
-              </tr>
-            </thead>
-            <tbody>
-              {filtered.map((r, i) => (
-                <tr key={r.id}>
-                  <td>{i + 1}</td>
-                  <td>{r.full_name}</td>
-                  <td>{r.mobile_number}</td>
-                  <td>{r.email || '—'}</td>
-                  <td>{r.district}</td>
-                  <td>{r.village}</td>
-                  <td>{new Date(r.created_at).toLocaleString()}</td>
-                  <td>
-                    <div className="row-actions">
-                      {confirmDeleteId === r.id ? (
-                        <>
-                          <button
-                            type="button"
-                            className="danger-confirm-btn"
-                            disabled={deletingId === r.id}
-                            onClick={() => deleteRegistration(r)}
-                          >
-                            {deletingId === r.id ? 'Deleting...' : 'Confirm'}
-                          </button>
-                          <button
-                            type="button"
-                            className="cancel-mini-btn"
-                            disabled={deletingId === r.id}
-                            onClick={() => setConfirmDeleteId(null)}
-                          >
-                            Cancel
-                          </button>
-                        </>
-                      ) : (
-                        <button
-                          type="button"
-                          className="danger-btn"
-                          onClick={() => setConfirmDeleteId(r.id)}
-                          aria-label={`Delete ${r.full_name}`}
-                        >
-                          <Trash2 size={14} />
-                          Delete
-                        </button>
-                      )}
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          {filtered.length === 0 && <div className="empty-state">No registrations found.</div>}
-        </div>
-      </div>
-        </>
-      ) : activeTab === 'messages' ? (
-        <AdminEmailSender lang={lang} rows={rows} />
-      ) : activeTab === 'launch' ? (
-        <AdminLaunchDetails lang={lang} />
-      ) : (
-        <AdminModules mode={activeTab} lang={lang} />
-      )}
-    </main>
-  );
-}
-
 function getInitialTheme() {
   try {
     const saved = localStorage.getItem('nu_theme');
@@ -1518,6 +667,8 @@ export default function App() {
   const [lang, setLang] = useState('ta');
   const [theme, setTheme] = useState(getInitialTheme);
   const [registrationCount, setRegistrationCount] = useState(null);
+  const { pathname } = useLocation();
+  const isAdminRoute = pathname.startsWith('/admin');
 
   useEffect(() => {
     document.documentElement.lang = lang;
@@ -1533,7 +684,7 @@ export default function App() {
     }
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) {
-      meta.setAttribute('content', theme === 'dark' ? '#0b1811' : '#123c2d');
+      meta.setAttribute('content', theme === 'dark' ? '#08140e' : '#0c3b2e');
     }
   }, [theme]);
 
@@ -1549,7 +700,7 @@ export default function App() {
         }
       }
     } catch {
-      // keep existing count on transient network failure
+      // ignore transient network failure
     }
     return null;
   }
@@ -1583,9 +734,11 @@ export default function App() {
   }
 
   return (
-    <>
+    <MotionConfig reducedMotion="user">
       <ScrollToHash />
-      <Header lang={lang} setLang={setLang} theme={theme} setTheme={setTheme} />
+      {!isAdminRoute && (
+        <Navbar lang={lang} setLang={setLang} theme={theme} setTheme={setTheme} />
+      )}
       <Routes>
         <Route
           path="/"
@@ -1596,30 +749,43 @@ export default function App() {
                 registrationCount={registrationCount}
                 onRegistrationSuccess={handleRegistrationSuccess}
               />
-              <footer className="footer">
-                <div className="footer-inner">
-                  <div className="footer-brand">
-                    <img src="/logo.jpg" alt="நம்ம உழவர்கள்" className="footer-logo" />
+              <footer className="nu-footer">
+                <div className="nu-container nu-footer-grid">
+                  <div className="nu-footer-brand">
+                    <img src="/logo.jpg" alt="நம்ம உழவர்கள்" />
                     <div>
-                      <b>நம்ம உழவர்கள்</b>
+                      <strong>நம்ம உழவர்கள் | NAMMA UZHAVARGAL</strong>
                       <p>{copy[lang].footer}</p>
                     </div>
                   </div>
-                  <div className="footer-meta">
-                    <span>
-                      {lang === 'ta' ? ADMIN_CONTACT.nameTa : ADMIN_CONTACT.name} ·{' '}
-                      <a href={`tel:+91${ADMIN_CONTACT.phone}`}>{ADMIN_CONTACT.phone}</a> ·{' '}
+
+                  <div className="nu-footer-links">
+                    <a href="#verified-live">{lang === 'ta' ? 'வானிலை & தகவல்கள்' : 'Live Agri Info'}</a>
+                    <a href="#daily-prices">{lang === 'ta' ? 'மாவட்ட விலைகள்' : 'District Prices'}</a>
+                    <a href="#crop-loan">{lang === 'ta' ? 'பயிர்க் கடன்' : 'Crop Loans'}</a>
+                    <a href="#crop-calendar">{lang === 'ta' ? 'பயிர் அட்டவணை' : 'Crop Calendar'}</a>
+                    <a href="#farmer-services">{lang === 'ta' ? 'உழவர் சேவைகள்' : 'Farmer Services'}</a>
+                    <a href="#pest-alerts">{lang === 'ta' ? 'பூச்சி எச்சரிக்கை' : 'Pest Alerts'}</a>
+                    <a href="#join">{lang === 'ta' ? 'உறுப்பினராக' : 'Join Community'}</a>
+                  </div>
+
+                  <div className="nu-footer-meta">
+                    <div className="nu-footer-contact-row">
+                      <span>{lang === 'ta' ? ADMIN_CONTACT.nameTa : ADMIN_CONTACT.name}</span>
+                      <a href={`tel:+91${ADMIN_CONTACT.phone}`}>
+                        <Phone size={13} /> +91 {ADMIN_CONTACT.phone}
+                      </a>
                       <a
                         href={ADMIN_CONTACT.instagramUrl}
                         target="_blank"
                         rel="noopener noreferrer"
                       >
-                        {ADMIN_CONTACT.instagramHandle}
+                        <Instagram size={13} /> {ADMIN_CONTACT.instagramHandle}
                       </a>
-                    </span>
-                    <span className="copyright">
-                      © {new Date().getFullYear()} Namma Uzhavargal
-                    </span>
+                    </div>
+                    <div className="nu-footer-copy">
+                      © {new Date().getFullYear()} Namma Uzhavargal · Tamil Nadu AgriTech Community Platform
+                    </div>
                   </div>
                 </div>
               </footer>
@@ -1628,20 +794,30 @@ export default function App() {
         />
         <Route
           path="/admin"
-          element={<Admin lang={lang} onRegistrationDeleted={fetchRegistrationCount} />}
+          element={
+            <AdminDashboard
+              lang={lang}
+              setLang={setLang}
+              theme={theme}
+              setTheme={setTheme}
+              onRegistrationDeleted={fetchRegistrationCount}
+            />
+          }
         />
         <Route
           path="*"
           element={
-            <main className="admin-page">
-              <div className="admin-card">
+            <main className="nu-auth-page">
+              <div className="nu-auth-card">
                 <h1>Page not found</h1>
-                <Link to="/">Return home</Link>
+                <Link to="/" className="nu-btn-primary">
+                  Return home
+                </Link>
               </div>
             </main>
           }
         />
       </Routes>
-    </>
+    </MotionConfig>
   );
 }

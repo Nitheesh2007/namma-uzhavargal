@@ -668,3 +668,65 @@ where (is_published = true);
 
 create index if not exists website_launch_details_created_at_idx
 on public.website_launch_details (created_at desc);
+
+
+create table if not exists public.district_crop_prices (
+  id uuid primary key default gen_random_uuid(),
+  district text not null unique check (char_length(trim(district)) between 2 and 80),
+  price_date date not null default current_date,
+  turmeric_min integer not null check (turmeric_min >= 0),
+  turmeric_max integer not null check (turmeric_max >= turmeric_min),
+  turmeric_market text not null default 'Regulated Market',
+  sugarcane_rate integer not null check (sugarcane_rate >= 0),
+  sugarcane_note text not null default 'GoI FRP (10.25% recovery)',
+  banana_min integer not null check (banana_min >= 0),
+  banana_max integer not null check (banana_max >= banana_min),
+  banana_variety text not null default 'Poovan / Karpooravalli',
+  banana_market text not null default 'Uzhavar Sandhai / Mandi',
+  source_note text not null default 'Reference & Admin Daily Update (verify live on AGMARKNET / TN-AGRISNET)',
+  updated_at timestamptz not null default now()
+);
+
+drop trigger if exists district_crop_prices_set_updated_at on public.district_crop_prices;
+create trigger district_crop_prices_set_updated_at
+before update on public.district_crop_prices
+for each row
+execute function private.set_updated_at();
+
+alter table public.district_crop_prices enable row level security;
+
+drop policy if exists "Public can read district crop prices" on public.district_crop_prices;
+create policy "Public can read district crop prices"
+on public.district_crop_prices
+for select
+to anon, authenticated
+using (true);
+
+drop policy if exists "Admins can insert district crop prices" on public.district_crop_prices;
+create policy "Admins can insert district crop prices"
+on public.district_crop_prices
+for insert
+to authenticated
+with check ((select private.is_admin()));
+
+drop policy if exists "Admins can update district crop prices" on public.district_crop_prices;
+create policy "Admins can update district crop prices"
+on public.district_crop_prices
+for update
+to authenticated
+using ((select private.is_admin()))
+with check ((select private.is_admin()));
+
+drop policy if exists "Admins can delete district crop prices" on public.district_crop_prices;
+create policy "Admins can delete district crop prices"
+on public.district_crop_prices
+for delete
+to authenticated
+using ((select private.is_admin()));
+
+revoke all on public.district_crop_prices from public, anon, authenticated;
+grant select on public.district_crop_prices to anon, authenticated;
+grant insert, update, delete on public.district_crop_prices to authenticated;
+
+create index if not exists district_crop_prices_district_idx
+on public.district_crop_prices (district);
