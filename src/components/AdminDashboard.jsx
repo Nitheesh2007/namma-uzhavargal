@@ -40,11 +40,9 @@ import { isSupabaseConfigured, supabase } from '../lib/supabase';
 import { AGRI_EASE, AnimatedCounter } from '../utils/motion';
 import AdminContactMessages from './AdminContactMessages';
 import AdminEmailSender from './AdminEmailSender';
-import AdminFarmerServices from './AdminFarmerServices';
 import AdminGenericCrud from './AdminGenericCrud';
 import AdminMarketPrices from './AdminMarketPrices';
 import AdminModules from './AdminModules';
-import AdminVerifiedCenter from './AdminVerifiedCenter';
 
 const SIDEBAR_GROUPS = [
   {
@@ -56,18 +54,13 @@ const SIDEBAR_GROUPS = [
     ],
   },
   {
-    groupEn: 'Verified AgriTech Info',
-    groupTa: 'அதிகாரப்பூர்வ தகவல்கள்',
+    groupEn: 'Agriculture & Markets',
+    groupTa: 'வேளாண்மை & சந்தை',
     items: [
-      { id: 'weather', en: 'Weather Info (IMD)', ta: 'வானிலை (IMD)', icon: CloudSun },
       { id: 'prices', en: 'District Crop Prices', ta: '38 மாவட்ட விலைகள்', icon: TrendingUp },
       { id: 'crop_loans', en: 'Crop Loan Info', ta: 'பயிர்க் கடன் தகவல்', icon: Landmark },
       { id: 'crop_calendar', en: 'Crop Calendar', ta: 'பயிர் கால அட்டவணை', icon: CalendarRange },
       { id: 'pest_alerts', en: 'Pest & Disease Alerts', ta: 'பூச்சி எச்சரிக்கை', icon: Bug },
-      { id: 'farmer_services', en: 'Farmer Services (8)', ta: 'உழவர் சேவைகள் (8)', icon: Sprout },
-      { id: 'advisories', en: 'Farming Advisories', ta: 'வேளாண் ஆலோசனைகள்', icon: BookOpenCheck },
-      { id: 'verified_schemes', en: 'Verified Schemes', ta: 'அங்கீகரித்த திட்டங்கள்', icon: Award },
-      { id: 'agri_news', en: 'Agriculture News', ta: 'வேளாண் செய்திகள்', icon: Newspaper },
     ],
   },
   {
@@ -75,19 +68,10 @@ const SIDEBAR_GROUPS = [
     groupTa: 'சமூகம் & தொடர்பு',
     items: [
       { id: 'updates', en: 'Agriculture Updates', ta: 'வேளாண்மைத் தகவல்கள்', icon: Sprout },
-      { id: 'schemes', en: 'Community Schemes', ta: 'அரசு நலத்திட்டங்கள்', icon: Landmark },
+      { id: 'schemes', en: 'Government Schemes', ta: 'அரசு நலத்திட்டங்கள்', icon: Landmark },
       { id: 'events', en: 'Events & Activities', ta: 'நிகழ்வுகள் & செயல்பாடு', icon: CalendarDays },
-      { id: 'community_posts', en: 'Stories & Discussions', ta: 'கதைகள் & கலந்துரையாடல்', icon: BookOpenCheck },
       { id: 'contact_messages', en: 'Contact Messages', ta: 'தொடர்புச் செய்திகள்', icon: Inbox },
       { id: 'messages', en: 'Bulk Email Sender', ta: 'மின்னஞ்சல் அனுப்பி', icon: Mail },
-    ],
-  },
-  {
-    groupEn: 'Sources & Logs',
-    groupTa: 'ஆதாரங்கள் & பதிவுகள்',
-    items: [
-      { id: 'sources', en: 'Information Sources', ta: 'தகவல் ஆதாரங்கள்', icon: Database },
-      { id: 'sync_logs', en: 'Synchronization History', ta: 'ஒத்திசைவு வரலாறு', icon: Activity },
     ],
   },
 ];
@@ -130,14 +114,10 @@ export default function AdminDashboard({ lang, setLang, theme, setTheme, onRegis
       supabase.from('crop_loan_information').select('*', { count: 'exact', head: true }),
       supabase.from('crop_calendar').select('*', { count: 'exact', head: true }),
       supabase.from('pest_disease_alerts').select('*', { count: 'exact', head: true }),
-      supabase.from('farming_advisories').select('*', { count: 'exact', head: true }),
-      supabase.from('verified_agriculture_schemes').select('*', { count: 'exact', head: true }),
-      supabase.from('agriculture_news').select('*', { count: 'exact', head: true }),
+      supabase.from('government_schemes').select('*', { count: 'exact', head: true }),
       supabase.from('agriculture_updates').select('*', { count: 'exact', head: true }),
       supabase.from('community_events').select('*', { count: 'exact', head: true }),
       supabase.from('contact_messages').select('*', { count: 'exact', head: true }),
-      supabase.from('information_sources').select('*', { count: 'exact', head: true }),
-      supabase.from('information_sync_logs').select('*', { count: 'exact', head: true }),
     ];
     const results = await Promise.all(queries);
     setStats({
@@ -146,14 +126,10 @@ export default function AdminDashboard({ lang, setLang, theme, setTheme, onRegis
       cropLoans: results[2].count ?? 0,
       cropCalendar: results[3].count ?? 0,
       pestAlerts: results[4].count ?? 0,
-      advisories: results[5].count ?? 0,
-      schemes: results[6].count ?? 0,
-      news: results[7].count ?? 0,
-      updates: results[8].count ?? 0,
-      events: results[9].count ?? 0,
-      contactMessages: results[10].count ?? 0,
-      sources: results[11].count ?? 0,
-      syncLogs: results[12].count ?? 0,
+      schemes: results[5].count ?? 0,
+      updates: results[6].count ?? 0,
+      events: results[7].count ?? 0,
+      contactMessages: results[8].count ?? 0,
     });
   }
 
@@ -501,11 +477,18 @@ export default function AdminDashboard({ lang, setLang, theme, setTheme, onRegis
                   tab: 'crop_calendar',
                 },
                 {
-                  label: lang === 'ta' ? 'அரசுத் திட்டங்கள்' : 'Verified Schemes',
+                  label: lang === 'ta' ? 'அரசுத் திட்டங்கள்' : 'Government Schemes',
                   value: stats?.schemes ?? 0,
                   icon: Award,
                   tone: 'indigo',
-                  tab: 'verified_schemes',
+                  tab: 'schemes',
+                },
+                {
+                  label: lang === 'ta' ? 'வேளாண்மைத் தகவல்கள்' : 'Agriculture Updates',
+                  value: stats?.updates ?? 0,
+                  icon: Sprout,
+                  tone: 'emerald',
+                  tab: 'updates',
                 },
                 {
                   label: lang === 'ta' ? 'தொடர்புச் செய்திகள்' : 'Contact Messages',
@@ -513,13 +496,6 @@ export default function AdminDashboard({ lang, setLang, theme, setTheme, onRegis
                   icon: Inbox,
                   tone: 'amber',
                   tab: 'contact_messages',
-                },
-                {
-                  label: lang === 'ta' ? 'தகவல் ஆதாரங்கள்' : 'Official Sources',
-                  value: stats?.sources ?? 0,
-                  icon: Database,
-                  tone: 'emerald',
-                  tab: 'sources',
                 },
               ].map((kpi) => {
                 const Icon = kpi.icon;
@@ -602,11 +578,10 @@ export default function AdminDashboard({ lang, setLang, theme, setTheme, onRegis
                 </div>
                 <div className="nu-module-summary-list">
                   {[
-                    { name: 'Farming Advisories', count: stats?.advisories ?? 0, tab: 'advisories' },
                     { name: 'Agriculture Updates', count: stats?.updates ?? 0, tab: 'updates' },
-                    { name: 'Verified Agriculture News', count: stats?.news ?? 0, tab: 'agri_news' },
+                    { name: 'Government Schemes', count: stats?.schemes ?? 0, tab: 'schemes' },
+                    { name: 'Crop Loan Guides', count: stats?.cropLoans ?? 0, tab: 'crop_loans' },
                     { name: 'Community Events', count: stats?.events ?? 0, tab: 'events' },
-                    { name: 'API Sync Logs', count: stats?.syncLogs ?? 0, tab: 'sync_logs' },
                   ].map((m) => (
                     <button
                       key={m.name}
@@ -748,21 +723,6 @@ export default function AdminDashboard({ lang, setLang, theme, setTheme, onRegis
         return <AdminGenericCrud moduleKey="crop_calendar" lang={lang} onNotify={notify} />;
       case 'pest_alerts':
         return <AdminGenericCrud moduleKey="pest_disease_alerts" lang={lang} onNotify={notify} />;
-      case 'farmer_services':
-        return <AdminFarmerServices mode="services" lang={lang} onNotify={notify} />;
-      case 'community_posts':
-        return <AdminFarmerServices mode="community" lang={lang} onNotify={notify} />;
-      case 'weather':
-        return <AdminVerifiedCenter lang={lang} initialSubTab="weather" />;
-      case 'advisories':
-        return <AdminVerifiedCenter lang={lang} initialSubTab="advisories" />;
-      case 'verified_schemes':
-        return <AdminVerifiedCenter lang={lang} initialSubTab="schemes" />;
-      case 'agri_news':
-        return <AdminVerifiedCenter lang={lang} initialSubTab="news" />;
-      case 'sources':
-      case 'sync_logs':
-        return <AdminVerifiedCenter lang={lang} initialSubTab="sources" />;
       case 'updates':
         return <AdminModules mode="updates" lang={lang} />;
       case 'schemes':

@@ -1,8 +1,8 @@
 import { motion } from 'framer-motion';
 import {
   ArrowRight,
+  Bug,
   CalendarRange,
-  CloudSun,
   Landmark,
   Leaf,
   ShieldCheck,
@@ -18,7 +18,7 @@ const HERO_COPY = {
     headlineEn: 'Growing Together, Supporting Every Farmer.',
     headlineTa: 'ஒன்றிணைவோம், உழவர்களை உயர்த்துவோம்.',
     subtitle:
-      'அதிகாரப்பூர்வ வானிலை எச்சரிக்கைகள், 38 மாவட்ட சந்தை விலைகள், TNAU பயிர் கால அட்டவணை, பூச்சி மேலாண்மை மற்றும் அரசு பயிர்க் கடன் தகவல்களை ஒரே இடத்தில் பெறும் நவீன வேளாண் தளம்.',
+      '38 மாவட்ட சந்தை விலைகள், TNAU பயிர் கால அட்டவணை, பூச்சி மேலாண்மை, அரசுத் திட்டங்கள் மற்றும் பயிர்க் கடன் தகவல்களை ஒரே இடத்தில் பெறும் நவீன வேளாண் தளம்.',
     ctaExplore: 'வேளாண் தகவல்களைக் காண்க',
     ctaJoin: 'சமூகத்தில் இணையுங்கள்',
     statLabel: 'மொத்த உழவர் & ஆதரவாளர் பதிவுகள்',
@@ -26,7 +26,7 @@ const HERO_COPY = {
     cardTitle: 'விவசாயம் காப்போம்! விவசாயிகளை உயர்த்துவோம்!',
     cardSub: 'அதிகாரப்பூர்வ ஆதார இணைப்புகள்',
     quickLinks: [
-      { label: 'வானிலை', href: '#verified-live', icon: CloudSun, tone: 'sky' },
+      { label: 'பூச்சி எச்சரிக்கை', href: '#pest-alerts', icon: Bug, tone: 'sky' },
       { label: 'மாவட்ட விலை', href: '#daily-prices', icon: TrendingUp, tone: 'amber' },
       { label: 'பயிர்க் கடன்', href: '#crop-loan', icon: Landmark, tone: 'emerald' },
       { label: 'பயிர் அட்டவணை', href: '#crop-calendar', icon: CalendarRange, tone: 'lime' },
@@ -37,7 +37,7 @@ const HERO_COPY = {
     headlineEn: 'Growing Together, Supporting Every Farmer.',
     headlineTa: 'ஒன்றிணைவோம், உழவர்களை உயர்த்துவோம்.',
     subtitle:
-      'A modern Tamil Nadu agriculture platform uniting verified weather advisories, 38-district crop prices, TNAU crop calendars, pest warnings, institutional crop loans, and our statewide farmer network.',
+      'A modern Tamil Nadu agriculture platform uniting 38-district crop prices, TNAU crop calendars, pest warnings, verified government schemes, institutional crop loans, and our farmer community.',
     ctaExplore: 'Explore Agriculture',
     ctaJoin: 'Join Our Community',
     statLabel: 'Total Registered Members',
@@ -45,7 +45,7 @@ const HERO_COPY = {
     cardTitle: 'Protect Agriculture! Empower Farmers!',
     cardSub: 'Official Institutional Sources',
     quickLinks: [
-      { label: 'Weather', href: '#verified-live', icon: CloudSun, tone: 'sky' },
+      { label: 'Pest Alerts', href: '#pest-alerts', icon: Bug, tone: 'sky' },
       { label: 'Crop Prices', href: '#daily-prices', icon: TrendingUp, tone: 'amber' },
       { label: 'Crop Loans', href: '#crop-loan', icon: Landmark, tone: 'emerald' },
       { label: 'Crop Calendar', href: '#crop-calendar', icon: CalendarRange, tone: 'lime' },
@@ -172,9 +172,9 @@ export default function HeroSection({ lang, registrationCount }) {
             </div>
 
             <div className="nu-source-chips">
-              <span>IMD / NDMA SACHET</span>
-              <span>AGMARKNET</span>
               <span>TNAU Agritech</span>
+              <span>ICAR / KVK</span>
+              <span>myScheme &amp; PIB</span>
               <span>RBI / JanSamarth</span>
             </div>
 

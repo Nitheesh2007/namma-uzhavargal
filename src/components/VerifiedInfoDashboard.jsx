@@ -221,24 +221,12 @@ function SourceAttributionBar({ sourceName, sourceUrl, publishedAt, checkedAt, s
 
 export default function VerifiedInfoDashboard({ lang = 'ta' }) {
   const t = COPY[lang] || COPY.ta;
-  const [activeTab, setActiveTab] = useState('weather');
-
-  // District weather state (default: Erode)
-  const [weatherDistrict, setWeatherDistrict] = useState('Erode');
-  const [weatherCheck, setWeatherCheck] = useState(null);
-  const [weatherDbObs, setWeatherDbObs] = useState(null);
-  const [weatherBusy, setWeatherBusy] = useState(false);
+  const [activeTab, setActiveTab] = useState('advisories');
 
   // Supabase verified datasets
   const [advisories, setAdvisories] = useState([]);
   const [advisoryQuery, setAdvisoryQuery] = useState('');
   const [advisoryCat, setAdvisoryCat] = useState('all');
-
-  const [marketPrices, setMarketPrices] = useState([]);
-  const [marketLiveCheck, setMarketLiveCheck] = useState(null);
-  const [marketCrop, setMarketCrop] = useState('');
-  const [marketDistrict, setMarketDistrict] = useState('all');
-  const [marketPlace, setMarketPlace] = useState('');
 
   const [schemes, setSchemes] = useState([]);
   const [schemeStatusFilter, setSchemeStatusFilter] = useState('all');
@@ -248,18 +236,13 @@ export default function VerifiedInfoDashboard({ lang = 'ta' }) {
   async function loadVerifiedTables() {
     if (!isSupabaseConfigured || !supabase) return;
     try {
-      const [advRes, priceRes, schRes, newsRes] = await Promise.all([
+      const [advRes, schRes, newsRes] = await Promise.all([
         supabase
           .from('farming_advisories')
           .select('*, information_sources(source_name, source_url, last_checked_at)')
           .eq('is_verified', true)
           .eq('is_published', true)
           .order('published_date', { ascending: false }),
-        supabase
-          .from('agriculture_market_prices')
-          .select('*, information_sources(source_name, source_url, last_checked_at)')
-          .eq('is_published', true)
-          .order('arrival_date', { ascending: false }),
         supabase
           .from('verified_agriculture_schemes')
           .select('*, information_sources(source_name, source_url, last_checked_at)')
@@ -275,7 +258,6 @@ export default function VerifiedInfoDashboard({ lang = 'ta' }) {
       ]);
 
       if (!advRes.error && Array.isArray(advRes.data)) setAdvisories(advRes.data);
-      if (!priceRes.error && Array.isArray(priceRes.data)) setMarketPrices(priceRes.data);
       if (!schRes.error && Array.isArray(schRes.data)) setSchemes(schRes.data);
       if (!newsRes.error && Array.isArray(newsRes.data)) setNews(newsRes.data);
     } catch {
@@ -283,51 +265,9 @@ export default function VerifiedInfoDashboard({ lang = 'ta' }) {
     }
   }
 
-  async function checkWeatherForDistrict(dist) {
-    setWeatherBusy(true);
-    try {
-      const [syncRes, dbRes] = await Promise.all([
-        fetch(`/api/official-sync?type=weather&district=${encodeURIComponent(dist)}`)
-          .then((r) => (r.ok ? r.json() : null))
-          .catch(() => null),
-        isSupabaseConfigured && supabase
-          ? supabase
-              .from('weather_observations')
-              .select('*, information_sources(source_name, source_url, last_checked_at)')
-              .eq('district', dist)
-              .eq('is_published', true)
-              .order('fetched_at', { ascending: false })
-              .limit(1)
-              .maybeSingle()
-          : Promise.resolve({ data: null }),
-      ]);
-      setWeatherCheck(syncRes);
-      setWeatherDbObs(dbRes?.data || null);
-    } finally {
-      setWeatherBusy(false);
-    }
-  }
-
-  async function checkLiveMarketStatus() {
-    try {
-      const res = await fetch('/api/official-sync?type=market');
-      if (res.ok) {
-        const json = await res.json();
-        setMarketLiveCheck(json);
-      }
-    } catch {
-      // non-fatal
-    }
-  }
-
   useEffect(() => {
     loadVerifiedTables();
-    checkLiveMarketStatus();
   }, []);
-
-  useEffect(() => {
-    checkWeatherForDistrict(weatherDistrict);
-  }, [weatherDistrict]);
 
   const advisoryCategories = useMemo(
     () => ['all', ...new Set(advisories.map((a) => a.category).filter(Boolean))],
@@ -348,51 +288,13 @@ export default function VerifiedInfoDashboard({ lang = 'ta' }) {
     });
   }, [advisories, advisoryQuery, advisoryCat]);
 
-  const mergedPrices = useMemo(() => {
-    if (marketPrices.length > 0) return marketPrices;
-    if (marketLiveCheck?.marketAvailable && Array.isArray(marketLiveCheck.records)) {
-      return marketLiveCheck.records.map((r, i) => ({
-        id: `live-${i}`,
-        ...r,
-        information_sources: {
-          source_name: marketLiveCheck.sourceName,
-          source_url: marketLiveCheck.sourceUrl,
-          last_checked_at: marketLiveCheck.lastCheckedAt,
-        },
-      }));
-    }
-    return [];
-  }, [marketPrices, marketLiveCheck]);
-
-  const priceDistricts = useMemo(
-    () => ['all', ...new Set(mergedPrices.map((p) => p.district).filter(Boolean))].sort(),
-    [mergedPrices]
-  );
-
-  const filteredPrices = useMemo(() => {
-    const c = marketCrop.trim().toLowerCase();
-    const m = marketPlace.trim().toLowerCase();
-    return mergedPrices.filter((p) => {
-      const dOk = marketDistrict === 'all' || p.district === marketDistrict;
-      const cOk = !c || String(p.crop_name || '').toLowerCase().includes(c);
-      const mOk = !m || String(p.market_name || '').toLowerCase().includes(m);
-      return dOk && cOk && mOk;
-    });
-  }, [mergedPrices, marketDistrict, marketCrop, marketPlace]);
-
   const filteredSchemes = useMemo(() => {
     if (schemeStatusFilter === 'all') return schemes;
     return schemes.filter((s) => s.scheme_status === schemeStatusFilter);
   }, [schemes, schemeStatusFilter]);
 
-  const liveWeatherObs = weatherCheck?.weatherAvailable
-    ? weatherCheck.observation
-    : weatherDbObs && computeFreshnessStatus(weatherDbObs.fetched_at, 1) === 'current'
-      ? weatherDbObs
-      : null;
-
   return (
-    <section className="section verified-hub-section" id="verified-hub">
+    <section className="section verified-hub-section" id="verified-live">
       <div className="agri-container">
         <div className="community-head">
           <div className="section-kicker">
@@ -405,9 +307,7 @@ export default function VerifiedInfoDashboard({ lang = 'ta' }) {
 
         <div className="module-tabs" role="tablist" aria-label={t.title}>
           {[
-            { id: 'weather', icon: CloudSun, label: t.tabs.weather },
             { id: 'advisories', icon: BookOpenCheck, label: t.tabs.advisories },
-            { id: 'prices', icon: Store, label: t.tabs.prices },
             { id: 'schemes', icon: Landmark, label: t.tabs.schemes },
             { id: 'news', icon: Newspaper, label: t.tabs.news },
           ].map((tab) => {
@@ -428,198 +328,7 @@ export default function VerifiedInfoDashboard({ lang = 'ta' }) {
           })}
         </div>
 
-        {/* 1. LIVE WEATHER (IMD + NDMA SACHET) */}
-        {activeTab === 'weather' && (
-          <div className="module-panel">
-            <div className="verified-weather-bar">
-              <label className="verified-district-picker">
-                <span>{t.weatherDistrictLabel}</span>
-                <select
-                  value={weatherDistrict}
-                  onChange={(e) => setWeatherDistrict(e.target.value)}
-                >
-                  {TAMIL_NADU_DISTRICTS.map((d) => (
-                    <option key={d.name} value={d.name}>
-                      {lang === 'ta' ? `${d.ta} (${d.name})` : `${d.name} (${d.ta})`}
-                    </option>
-                  ))}
-                </select>
-              </label>
-
-              <button
-                type="button"
-                className="button secondary"
-                onClick={() => checkWeatherForDistrict(weatherDistrict)}
-                disabled={weatherBusy}
-              >
-                <RefreshCw size={15} className={weatherBusy ? 'spin' : ''} />
-                {weatherBusy ? t.weatherChecking : t.weatherRefresh}
-              </button>
-            </div>
-
-            {liveWeatherObs ? (
-              <div className="verified-weather-card">
-                <div className="weather-main-head">
-                  <div>
-                    <span className="agri-badge">{liveWeatherObs.district}</span>
-                    <h3>{liveWeatherObs.location || liveWeatherObs.district}</h3>
-                    <p>{liveWeatherObs.weather_condition || '—'}</p>
-                  </div>
-                  <div className="weather-temp-hero">
-                    <Thermometer size={26} />
-                    <strong>
-                      {liveWeatherObs.temperature !== null ? `${liveWeatherObs.temperature}°C` : '—'}
-                    </strong>
-                  </div>
-                </div>
-
-                <div className="calc-results-grid">
-                  <div className="calc-stat">
-                    <small>
-                      <Thermometer size={12} /> {t.tempLabel}
-                    </small>
-                    <strong>
-                      {liveWeatherObs.temperature !== null ? `${liveWeatherObs.temperature}°C` : '—'}
-                    </strong>
-                  </div>
-                  <div className="calc-stat">
-                    <small>
-                      <Droplets size={12} /> {t.humidityLabel}
-                    </small>
-                    <strong>
-                      {liveWeatherObs.humidity !== null ? `${liveWeatherObs.humidity}%` : '—'}
-                    </strong>
-                  </div>
-                  <div className="calc-stat">
-                    <small>
-                      <CloudRain size={12} /> {t.rainfallLabel}
-                    </small>
-                    <strong>
-                      {liveWeatherObs.rainfall !== null ? `${liveWeatherObs.rainfall} mm` : '—'}
-                    </strong>
-                  </div>
-                  <div className="calc-stat">
-                    <small>
-                      <Wind size={12} /> {t.windLabel}
-                    </small>
-                    <strong>
-                      {liveWeatherObs.wind_speed !== null
-                        ? `${liveWeatherObs.wind_speed} km/h`
-                        : '—'}
-                    </strong>
-                  </div>
-                </div>
-
-                {liveWeatherObs.alert_description && (
-                  <div className="form-message warning">{liveWeatherObs.alert_description}</div>
-                )}
-
-                <SourceAttributionBar
-                  sourceName={
-                    weatherCheck?.sourceName ||
-                    liveWeatherObs.information_sources?.source_name ||
-                    'India Meteorological Department (IMD)'
-                  }
-                  sourceUrl={
-                    weatherCheck?.sourceUrl ||
-                    liveWeatherObs.information_sources?.source_url ||
-                    'https://mausam.imd.gov.in/'
-                  }
-                  publishedAt={formatDateTime(liveWeatherObs.observed_at, lang)}
-                  checkedAt={weatherCheck?.lastCheckedAt || liveWeatherObs.fetched_at}
-                  status="current"
-                  t={t}
-                  lang={lang}
-                />
-              </div>
-            ) : (
-              <div className="verified-unavailable-card">
-                <div className="unavailable-head">
-                  <span className="module-empty-icon">
-                    <CloudRain size={26} />
-                  </span>
-                  <div>
-                    <h3>{t.weatherUnavailableTitle}</h3>
-                    <p>{t.weatherUnavailableNote}</p>
-                    {weatherCheck?.apiRequirement && (
-                      <small className="api-req-note">{weatherCheck.apiRequirement}</small>
-                    )}
-                  </div>
-                </div>
-
-                <div className="unavailable-actions">
-                  <a
-                    href="https://mausam.imd.gov.in/"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="button primary"
-                  >
-                    {t.weatherOpenImd}
-                    <ExternalLink size={15} />
-                  </a>
-                  <a
-                    href="https://api.imd.gov.in/public/api_reference.html"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="button secondary"
-                  >
-                    IMD API Docs
-                    <ExternalLink size={15} />
-                  </a>
-                </div>
-
-                <SourceAttributionBar
-                  sourceName={weatherCheck?.sourceName || 'India Meteorological Department (IMD)'}
-                  sourceUrl={weatherCheck?.sourceUrl || 'https://mausam.imd.gov.in/'}
-                  publishedAt="—"
-                  checkedAt={weatherCheck?.lastCheckedAt || new Date().toISOString()}
-                  status="unavailable"
-                  t={t}
-                  lang={lang}
-                />
-              </div>
-            )}
-
-            {/* Live NDMA SACHET Official Alerts Check */}
-            <div className="sachet-box">
-              <div className="sachet-head">
-                <AlertTriangle size={16} />
-                <strong>{t.weatherSachetTitle}</strong>
-                {weatherCheck?.sachet?.checkedAt && (
-                  <small>
-                    {t.metaChecked}: {formatDateTime(weatherCheck.sachet.checkedAt, lang)}
-                  </small>
-                )}
-              </div>
-              {weatherCheck?.sachet?.alerts?.length > 0 ? (
-                <div className="sachet-list">
-                  {weatherCheck.sachet.alerts.map((al, i) => (
-                    <div key={al.identifier || i} className="sachet-alert-item">
-                      <span className="status-pill draft">{al.severity || al.disaster_type}</span>
-                      <div>
-                        <strong>{al.disaster_type}</strong>
-                        <p>{al.warning_message}</p>
-                        <small>{al.area_description}</small>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              ) : (
-                <p className="sachet-none">{t.weatherSachetNone}</p>
-              )}
-              <a
-                href="https://sachet.ndma.gov.in/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="verified-source-link"
-              >
-                {t.metaOriginalUrl}: https://sachet.ndma.gov.in/ <ExternalLink size={12} />
-              </a>
-            </div>
-          </div>
-        )}
-
-        {/* 2. VERIFIED FARMING ADVISORIES */}
+        {/* 1. VERIFIED FARMING ADVISORIES */}
         {activeTab === 'advisories' && (
           <div className="module-panel">
             <div className="crop-toolbar">
@@ -682,133 +391,7 @@ export default function VerifiedInfoDashboard({ lang = 'ta' }) {
           </div>
         )}
 
-        {/* 3. LIVE AGMARKNET / e-NAM MARKET PRICES */}
-        {activeTab === 'prices' && (
-          <div className="module-panel">
-            <div className="prices-toolbar">
-              <div className="prices-search-wrap">
-                <Search size={15} className="prices-search-icon" />
-                <input
-                  className="module-search prices-search-input"
-                  placeholder={t.marketCropPh}
-                  value={marketCrop}
-                  onChange={(e) => setMarketCrop(e.target.value)}
-                />
-              </div>
-              <select
-                className="module-search"
-                value={marketDistrict}
-                onChange={(e) => setMarketDistrict(e.target.value)}
-              >
-                <option value="all">{t.marketDistrictLabel}</option>
-                {priceDistricts
-                  .filter((d) => d !== 'all')
-                  .map((d) => (
-                    <option key={d} value={d}>
-                      {d}
-                    </option>
-                  ))}
-              </select>
-              <input
-                className="module-search"
-                placeholder={t.marketInputPh}
-                value={marketPlace}
-                onChange={(e) => setMarketPlace(e.target.value)}
-              />
-            </div>
-
-            {filteredPrices.length === 0 ? (
-              <div className="verified-unavailable-card">
-                <div className="unavailable-head">
-                  <span className="module-empty-icon">
-                    <Store size={26} />
-                  </span>
-                  <div>
-                    <h3>{t.marketUnavailableTitle}</h3>
-                    <p>{t.marketUnavailableNote}</p>
-                    {marketLiveCheck?.apiRequirement && (
-                      <small className="api-req-note">{marketLiveCheck.apiRequirement}</small>
-                    )}
-                  </div>
-                </div>
-                <div className="unavailable-actions">
-                  <a
-                    href="https://agmarknet.gov.in/"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="button primary"
-                  >
-                    AGMARKNET Portal <ExternalLink size={15} />
-                  </a>
-                  <a
-                    href="https://www.enam.gov.in/"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="button secondary"
-                  >
-                    e-NAM Portal <ExternalLink size={15} />
-                  </a>
-                </div>
-                <SourceAttributionBar
-                  sourceName={marketLiveCheck?.sourceName || 'AGMARKNET / OGD India'}
-                  sourceUrl="https://agmarknet.gov.in/"
-                  publishedAt="—"
-                  checkedAt={marketLiveCheck?.lastCheckedAt || new Date().toISOString()}
-                  status="unavailable"
-                  t={t}
-                  lang={lang}
-                />
-              </div>
-            ) : (
-              <div className="agri-grid">
-                {filteredPrices.map((row) => {
-                  const status = computeFreshnessStatus(row.arrival_date, 2);
-                  return (
-                    <article key={row.id} className="agri-card verified-card">
-                      <div className="agri-card-top">
-                        <span className="agri-badge">{row.district}</span>
-                        <span className="agri-duration">{row.market_name}</span>
-                      </div>
-                      <h3>{row.crop_name}</h3>
-                      <div className="calc-results-grid three-cols">
-                        <div className="calc-stat">
-                          <small>{t.marketMin}</small>
-                          <strong>
-                            {row.minimum_price ? `₹${row.minimum_price}` : '—'}
-                          </strong>
-                        </div>
-                        <div className="calc-stat positive">
-                          <small>{t.marketModal}</small>
-                          <strong>{row.modal_price ? `₹${row.modal_price}` : '—'}</strong>
-                        </div>
-                        <div className="calc-stat">
-                          <small>{t.marketMax}</small>
-                          <strong>
-                            {row.maximum_price ? `₹${row.maximum_price}` : '—'}
-                          </strong>
-                        </div>
-                      </div>
-                      <small className="field-hint">
-                        Unit: ₹ / {row.price_unit || 'Quintal'}
-                      </small>
-                      <SourceAttributionBar
-                        sourceName={row.information_sources?.source_name || 'AGMARKNET / OGD'}
-                        sourceUrl={row.source_url || 'https://agmarknet.gov.in/'}
-                        publishedAt={formatDateOnly(row.arrival_date, lang)}
-                        checkedAt={row.fetched_at}
-                        status={status}
-                        t={t}
-                        lang={lang}
-                      />
-                    </article>
-                  );
-                })}
-              </div>
-            )}
-          </div>
-        )}
-
-        {/* 4. VERIFIED GOVERNMENT SCHEMES */}
+        {/* 2. VERIFIED GOVERNMENT SCHEMES */}
         {activeTab === 'schemes' && (
           <div className="module-panel">
             <div className="events-filter-bar">

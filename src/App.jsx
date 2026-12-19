@@ -22,9 +22,7 @@ import ContactSection from './components/ContactSection';
 import CropCalendarSection from './components/CropCalendarSection';
 import CropLoanSection from './components/CropLoanSection';
 import DistrictSelect from './components/DistrictSelect';
-import FarmerServicesSection from './components/FarmerServicesSection';
 import HeroSection from './components/HeroSection';
-import LaunchDetailsSection from './components/LaunchDetailsSection';
 import MarketPricesSection from './components/MarketPricesSection';
 import Navbar from './components/Navbar';
 import PestAlertsSection from './components/PestAlertsSection';
@@ -175,7 +173,6 @@ function Home({ lang, registrationCount, onRegistrationSuccess }) {
       <CropLoanSection lang={lang} />
       <CropCalendarSection lang={lang} />
       <PestAlertsSection lang={lang} />
-      <FarmerServicesSection lang={lang} />
       <CommunitySections lang={lang} />
       <AgricultureModules lang={lang} />
 
@@ -188,7 +185,6 @@ function Home({ lang, registrationCount, onRegistrationSuccess }) {
       </section>
 
       <ContactSection lang={lang} adminContact={ADMIN_CONTACT} />
-      <LaunchDetailsSection lang={lang} />
 
       <button
         type="button"
@@ -760,11 +756,10 @@ export default function App() {
                   </div>
 
                   <div className="nu-footer-links">
-                    <a href="#verified-live">{lang === 'ta' ? 'வானிலை & தகவல்கள்' : 'Live Agri Info'}</a>
+                    <a href="#verified-live">{lang === 'ta' ? 'அங்கீகரித்த தகவல்கள்' : 'Verified Info'}</a>
                     <a href="#daily-prices">{lang === 'ta' ? 'மாவட்ட விலைகள்' : 'District Prices'}</a>
                     <a href="#crop-loan">{lang === 'ta' ? 'பயிர்க் கடன்' : 'Crop Loans'}</a>
                     <a href="#crop-calendar">{lang === 'ta' ? 'பயிர் அட்டவணை' : 'Crop Calendar'}</a>
-                    <a href="#farmer-services">{lang === 'ta' ? 'உழவர் சேவைகள்' : 'Farmer Services'}</a>
                     <a href="#pest-alerts">{lang === 'ta' ? 'பூச்சி எச்சரிக்கை' : 'Pest Alerts'}</a>
                     <a href="#join">{lang === 'ta' ? 'உறுப்பினராக' : 'Join Community'}</a>
                   </div>
